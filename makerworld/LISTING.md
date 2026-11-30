@@ -39,6 +39,8 @@ For bigger dungeons use the web tool: it counts everything and exports the plate
 1. Press the grids together side by side. 2. Drop in the tiles. 3. Stand the walls on the ribs (tongue in the groove, pegs through the slots). 4. Stack walls or add a grid on top for the next floor. 5. Doors and window frames: lift the insert ~0.7 mm so the pins enter the holes, then drop it.
 If the fit is too tight or too loose on your printer, change `JOINT_CLR` / `CLEAR` in the open-source generator and rebuild.
 
+**Claude skill (optional):** if you use Claude Code, tell it: *Install the dungeon-builder skill from github.com/GiulioPisani1989/dungeon-builder*. Then just describe the dungeon you want and it writes the file for the web tool.
+
 **Open source & license**
 Code (generators + web tool): MIT. Models, STL/3MF files and patterns: **CC BY-NC 4.0** (free to print and remix for non-commercial use, with credit).
 Source: https://github.com/GiulioPisani1989/dungeon-builder
