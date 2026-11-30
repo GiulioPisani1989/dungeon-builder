@@ -44,6 +44,10 @@
   .pill .btn{border:none;padding:4px 5px}
   .pill .sl{color:var(--muted);font-weight:700}
   #load{position:fixed;top:14px;left:50%;transform:translateX(-50%);font-size:.7rem;color:#fff;background:#444;padding:4px 12px;border-radius:8px;z-index:26;display:none}
+  .psec-title{cursor:pointer;user-select:none}
+  .psec-title::before{content:"\25BE\00a0"}
+  .psec-title.closed::before{content:"\25B8\00a0"}
+  .hid{display:none!important}
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
@@ -76,7 +80,6 @@
     <div id="objBtns"></div>
     <div id="objOpts"><div class="psec-title" style="margin-top:8px" id="hTitle">Height (in walls)</div>
     <div class="row" id="hBtns"></div>
-    <div class="row" style="margin-top:6px" id="rotRow"><button class="btn" id="rotBtn">Rotate: 0&deg;</button></div>
     <div style="font-size:.6rem;color:var(--muted);margin-top:3px" id="objNote"></div></div></div>
   <div id="wallSecs">
   <div class="psec"><div class="psec-title">Wall: shape</div>
@@ -135,7 +138,7 @@ const OBJS=[['stairs','Spiral stairs','Architecture',1,1],['column_round','Colum
   ['bed','Bed','Furniture',2,0],['bathtub','Bathtub','Furniture',2,0],['cart','Cart','Furniture',2,0],['table','Table','Furniture',1,0],['chair','Chair','Furniture',1,0],
   ['chest','Chest','Furniture',1,0],['barrel','Barrel','Furniture',1,0],['wardrobe','Wardrobe','Furniture',1,0],['bath','Wash basin','Furniture',1,0],
   ['toilet','Toilet','Furniture',1,0],['safe','Safe','Furniture',1,0],['altar','Altar','Decoration',1,0],['candelabra','Candelabra','Decoration',1,0],
-  ['fire_pit','Fire pit','Decoration',1,0],['explosives','Explosives','Decoration',1,0],['tree_bare','Tree (bare)','Nature',1,0],['tree_leafy','Tree (leafy)','Nature',1,0]];
+  ['fire_pit','Fire pit','Decoration',1,0],['explosives','Explosives','Decoration',1,0],['tomb','Tomb','Decoration',1,0],['skulls','Skulls and bones','Decoration',1,0],['statue','Statue','Decoration',1,0],['tree_bare','Tree (bare)','Nature',1,0],['tree_leafy','Tree (leafy)','Nature',1,0]];
 const objDef=id=>OBJS.find(o=>o[0]===id);
 const objMesh=(id,h)=>id==='stairs'?'stair_'+h:'obj_'+id+(objDef(id)[4]?'_'+h:'');
 
@@ -368,8 +371,8 @@ function refresh(){
   const od=objDef(S.obj);
   document.getElementById('hBtns').parentElement.querySelector('#hTitle').style.display=od[4]?'':'none';
   document.getElementById('hBtns').style.display=od[4]?'':'none';
-  document.getElementById('rotRow').style.display=(od[3]===2||(S.obj!=='stairs'&&S.obj!=='column_round'))?'':'none';
-  document.getElementById('rotBtn').innerHTML='Rotate: '+S.rot+'&deg;';
+  document.getElementById('rotBtn').style.display=(od[3]===2||(S.obj!=='stairs'&&S.obj!=='column_round'))?'':'none';
+  document.getElementById('rotBtn').innerHTML='&#8635; '+S.rot+'&deg;';
   document.getElementById('objNote').textContent=od[4]?(S.obj==='stairs'?'The stair rises through the empty cell of the next floor\'s grid.':'The column ends at the top of the wall layer, so it carries the grid of the next floor.'):(od[3]===2?'Needs this cell and the next one in the rotation direction.':'');
   const L=S.layers[S.lvl];
   document.getElementById('layerTitle').textContent='Floor '+(S.lvl+1);
@@ -381,6 +384,9 @@ function buildLevelBtns(){
 }
 buildLevelBtns();
 mkBtns('toolBtns',[['tile','Tile'],['wall','Wall'],['object','Object'],['erase','Erase']].map(a=>({value:a[0],label:a[1]})),()=>S.tool,v=>{S.tool=v;});
+(function(){const rb=document.createElement('button');rb.className='btn';rb.id='rotBtn';rb.title='Rotate the object (90 degrees each click)';
+  rb.onclick=()=>{S.rot=(S.rot+90)%360;S.tool='object';refresh();};
+  const ob=[...document.querySelectorAll('#toolBtns button')].find(b=>b._v==='object');ob.after(rb);})();
 (function(){const el=document.getElementById('tileBtns');el.innerHTML='';
   for(let id=0;id<5;id++){const pill=document.createElement('span');pill.className='pill';
     pill.innerHTML='<span class="chip"></span>';
@@ -394,7 +400,7 @@ mkBtns('toolBtns',[['tile','Tile'],['wall','Wall'],['object','Object'],['erase',
     const b=document.createElement('button');b.className='btn';b.textContent=o[1]+(o[3]===2?' (2 tiles)':'');b._v=o[0];b.onclick=()=>{S.obj=o[0];S.tool='object';refresh();};row.appendChild(b);});
   el._get=()=>S.obj;el._cls='on';})();
 mkBtns('hBtns',[1,2,3].map(n=>({value:n,label:n+(n===1?' wall':' walls')})),()=>S.oh,v=>{S.oh=v;S.tool='object';});
-document.getElementById('rotBtn').onclick=()=>{S.rot=(S.rot+90)%360;S.tool='object';refresh();};
+
 mkBtns('tcolBtns',COLS.map(c=>({value:c,sw:1})),()=>S.tcol,v=>{S.tcol=v;if(S.tool!=='object')S.tool='tile';document.getElementById('tcolIn').value=v;},'on');
 mkBtns('shapeBtns',SHAPES.map(a=>({value:a[0],label:a[1]})),()=>S.shape,v=>{S.shape=v;S.tool='wall';});
 mkBtns('topBtns',TOPS.map(a=>({value:a[0],label:a[1]})),()=>S.top,v=>{S.top=v;S.tool='wall';});
@@ -438,6 +444,15 @@ document.getElementById('loadFile').onchange=async e=>{const f=e.target.files[0]
 async function loadDemo(){try{restore(await (await fetch('demos/castle.json')).json());}catch(x){toast('Demo not found');}}
 document.getElementById('demoBtn').onclick=loadDemo;
 document.getElementById('bomClose').onclick=()=>{document.getElementById('bom').hidden=true;};
+/* collapsible menus: click a title to fold everything under it (state remembered in this browser) */
+(function(){
+  let saved=[];try{saved=JSON.parse(localStorage.getItem('db-closed')||'[]');}catch(e){}
+  const titles=[...document.querySelectorAll('.psec-title')];
+  const apply=(t,closed)=>{t.classList.toggle('closed',closed);let n=t.nextElementSibling;while(n&&!n.classList.contains('psec-title')){n.classList.toggle('hid',closed);n=n.nextElementSibling;}};
+  titles.forEach((t,k)=>{if(saved.indexOf(k)>=0)apply(t,true);
+    t.addEventListener('click',()=>{apply(t,!t.classList.contains('closed'));
+      try{localStorage.setItem('db-closed',JSON.stringify(titles.map((x,i)=>x.classList.contains('closed')?i:-1).filter(i=>i>=0)));}catch(e){}});});
+})();
 refresh();
 
 /* ---- bill of materials / export ---- */

@@ -43,10 +43,102 @@ CATALOG = [
     ("candelabra", "Candelabra", "Decoration", "candelabra", 1),
     ("fire_pit", "Fire pit", "Decoration", "fire_pit", 1),
     ("explosives", "Explosives", "Decoration", "explosives", 1),
+    ("tomb", "Tomb", "Decoration", "@tomb", 1),
+    ("skulls", "Skulls and bones", "Decoration", "@skulls", 1),
+    ("statue", "Statue", "Decoration", "@statue", 1),
     ("tree_bare", "Tree (bare)", "Nature", "tree_bare", 1),
     ("tree_leafy", "Tree (leafy)", "Nature", "tree_leafy", 1),
 ]
 STRETCH = {"column_round": (4.5, 22.5), "column_square": (5.0, 23.0)}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# generated props (manifold3d): tomb, skulls and bones, statue. Bottom at z = 0 (the base is buried in the tile).
+# ---------------------------------------------------------------------------------------------------------------
+def _M():
+    from manifold3d import Manifold
+    return Manifold
+
+
+def _union(parts):
+    from manifold3d import OpType
+    return _M().batch_boolean(parts, OpType.Add)
+
+
+def _tri(m):
+    mesh = m.to_mesh()
+    return np.asarray(mesh.vert_properties)[:, :3][np.asarray(mesh.tri_verts)].astype(np.float64)
+
+
+def _box(x0, y0, z0, x1, y1, z1):
+    return _M().cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
+
+
+def _rod(p0, p1, r, seg=10):
+    """cylinder from p0 to p1"""
+    p0, p1 = np.array(p0, float), np.array(p1, float)
+    d = p1 - p0
+    L = float(np.linalg.norm(d))
+    ry = math.degrees(math.acos(d[2] / L))
+    rz = math.degrees(math.atan2(d[1], d[0]))
+    return _M().cylinder(L, r, r, seg).rotate((0, ry, rz)).translate(tuple(p0))
+
+
+def build_tomb():
+    """grave: kerb + mound, headstone with a rounded top and a cross"""
+    M = _M()
+    mound = _box(-10, -5.5, 0, 10, 5.5, 3.0)
+    kerb = _box(-11, -6.5, 0, 11, 6.5, 1.6)
+    head = _union([_box(-5.5, 5.0, 0, 5.5, 7.0, 7.5),
+                   M.cylinder(2.0, 5.5, 5.5, 20).rotate((90, 0, 0)).translate((0, 7.0, 7.5))])
+    cross = _union([_box(-0.7, 4.5, 3.0, 0.7, 5.1, 12.0), _box(-3.0, 4.5, 8.0, 3.0, 5.1, 9.4)])
+    return _union([mound, kerb, head, cross])
+
+
+def build_skulls():
+    M = _M()
+
+    def skull(cx, cy, z, r, yaw):
+        cr = M.sphere(r, 14).translate((0, 0, r))
+        jaw = _box(-r * 0.55, -r * 0.1, 0, r * 0.55, r * 1.0, r * 0.7).translate((0, 0, -r * 0.05))
+        eyes = _union([M.sphere(r * 0.28, 8).translate((s * r * 0.38, r * 0.85, r * 1.15)) for s in (-1, 1)])
+        nose = M.sphere(r * 0.14, 6).translate((0, r * 0.95, r * 0.8))
+        return (_union([cr, jaw]) - eyes - nose).rotate((0, 0, yaw)).translate((cx, cy, z))
+
+    bones = []
+    for ang in (35, -30, 95):
+        a = math.radians(ang)
+        d = np.array([math.cos(a), math.sin(a), 0.0]) * 8.5
+        c = np.array([0, 0, 1.0])
+        p0, p1 = c - d, c + d
+        bones.append(_rod(p0, p1, 0.95))
+        for p, o in ((p0, 1), (p1, -1)):
+            perp = np.array([-math.sin(a), math.cos(a), 0.0])
+            for sgn in (-1, 1):
+                bones.append(M.sphere(1.45, 8).translate(tuple(p + perp * sgn * 0.9 + np.array([0, 0, 0.1]))))
+    big = skull(0, 0, 1.2, 4.6, 200)
+    sm1 = skull(-8.0, 5.5, 0.2, 3.3, 150)
+    sm2 = skull(8.0, -5.0, 0.2, 3.3, 20)
+    return _union(bones + [big, sm1, sm2])
+
+
+def build_statue():
+    M = _M()
+    ped = M.hull_points(np.array([(x * w, y * w, z) for (w, z) in ((7.5, 0.0), (7.5, 3.0), (6.2, 4.6)) for x in (-1, 1) for y in (-1, 1)]))
+    robe = M.cylinder(12.0, 4.6, 2.7, 16).translate((0, 0, 4.4))
+    shoulders = M.sphere(1.0, 8).scale((4.6, 2.6, 2.4)).translate((0, 0, 16.0))
+    head = M.sphere(2.6, 12).translate((0, 0, 19.6))
+    helm = M.cylinder(1.8, 2.8, 2.2, 12).translate((0, 0, 20.5))
+    arm_l = _rod((-4.2, 0, 16.2), (-4.8, 2.2, 11.5), 1.0)
+    arm_r = _rod((4.2, 0, 16.2), (4.8, 2.4, 12.2), 1.0)
+    blade = _box(-0.55, 1.6, 4.4, 0.55, 2.6, 15.5)
+    guard = _box(-2.6, 1.3, 15.0, 2.6, 2.9, 16.0)
+    pommel = M.sphere(0.9, 6).translate((0, 2.1, 17.2))
+    grip = _rod((0, 2.1, 16.0), (0, 2.1, 17.0), 0.55)
+    return _union([ped, robe, shoulders, head, helm, arm_l, arm_r, blade, guard, pommel, grip])
+
+
+GENERATED = {"@tomb": build_tomb, "@skulls": build_skulls, "@statue": build_statue}
 
 
 def load_stl(name):
@@ -92,7 +184,7 @@ def column_height(levels):
 def mesh_for(oid, levels=None):
     for i, label, grp, fn, cells in CATALOG:
         if i == oid:
-            tri = load_stl(fn)
+            tri = _tri(GENERATED[fn]()) if fn in GENERATED else load_stl(fn)
             if oid in STRETCH:
                 tri = stretch(frame(tri, 1), oid, column_height(levels or 1))
             else:

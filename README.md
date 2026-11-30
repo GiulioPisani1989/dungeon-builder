@@ -12,7 +12,7 @@ grids that hold everything together. No supports, one colour per plate, no accou
 
 ![Demo castle: 4 floors, turning and adding / removing floors](makerworld/images/Dungeon-Builder_09_castle_turntable.gif)
 
-*The built-in demo (button **Demo castle**): lake, lawn and path on floor 1, a two-wall high castle with a great hall, rooms above, curtain wall + tower, battlements.*
+*The built-in demo (button **Demo castle**): lake, lawn, path and a small graveyard on floor 1, a two-wall high castle with a furnished great hall, bedroom, treasury and bath, furnished rooms above, curtain wall + tower, battlements.*
 
 ## What is it?
 
@@ -25,7 +25,7 @@ A "Lego-like" dungeon system built around a **base grid** that every other piece
 | **Walls** | One wall per cell edge, 25.4 mm tall, with pegs underneath that lock into the grid. The top can be a **socket** (another wall or a whole new floor plugs on top, so the dungeon extends upwards), **double pegs**, or **flat** (truncated). Shapes: intact, round window, square window, door, runes, cage, broken, crenellated. 10 stone/brick/wood patterns. |
 | **Doors & window frames** | Separate parts that snap into holes in the wall (the door leaf really swings; the window frames are cross-barred inserts). |
 | **Spiral stairs** | A one-cell staircase (1, 2 or 3 walls high) that drops into a cell like a tile and rises through the empty cell of the next floor's grid. Solid steps, prints upright without supports. |
-| **Objects** | Columns (round / square, 1-3 walls high: the top ends at the wall layer so a column carries the next floor), furniture (bed, bathtub, cart, table, chair, chest, barrel, wardrobe, wash basin, toilet, safe), decoration (altar, candelabra, fire pit, explosives) and trees. Each one is built **on the tile you have selected** (same face, same colour) and printed **fused with it**. Bed, bathtub and cart need two neighbouring tiles: they are printed as one piece, joined by a small bridge over the grid rib. Props larger than a tile are scaled down to fit (23.4 mm). |
+| **Objects** | Columns (round / square, 1-3 walls high: the top ends at the wall layer so a column carries the next floor), furniture (bed, bathtub, cart, table, chair, chest, barrel, wardrobe, wash basin, toilet, safe), decoration (altar, candelabra, fire pit, explosives, tomb, skulls and bones, statue) and trees. Each one is built **on the tile you have selected** (same face, same colour) and printed **fused with it**. Bed, bathtub and cart need two neighbouring tiles: they are printed as one piece, joined by a small bridge over the grid rib. Props larger than a tile are scaled down to fit (23.4 mm). |
 | **2D mode** | Only want a flat battle map? Switch it on: a much thinner and lighter grid (0.85 mm, ~80 % less plastic than the wall grid) with the same tiles (they drop in from the top) and joints, no walls. |
 
 Everything is designed to print **without supports**: 45° chamfers instead of overhangs, walls laid flat, pegs sized with 0.2 mm
@@ -39,8 +39,8 @@ clearance per side.
    then click cells.
 3. Choose the **Wall** tool: pick shape, top connection, pattern and colour, then click the edge you want. Use **Erase** to remove. **Save / Load .json** keeps your dungeon.
 4. Walls **stack**: click a wall that has a *socket* top again and the new wall is added on top (up to 4 high, whatever its own top is); Erase removes the top one. A floor is as high as its tallest stack. Each floor can have its own position (in grids), so an upper floor can cover just part of the one below; tick *hide the floors above* to work on a lower floor.
-5. **Object** tool: pick the tile (face + colour) first, then an object, set its height in walls (stairs and columns) and *Rotate*, and click a cell. Stairs: leave the same cell empty on the floor above. Erase removes an object together with its tile(s).
-6. Orbit with the middle mouse button (you can also look from below), pan with the right button, zoom with the wheel, or use the view cube.
+5. **Object** tool: pick the tile (face + colour) first, then an object, set its height in walls (stairs and columns), turn it with the rotate button next to *Object* (&#8635;), and click a cell. Stairs: leave the same cell empty on the floor above. Erase removes an object together with its tile(s).
+6. Click a section title in the side panel to fold it. Orbit with the middle mouse button (you can also look from below), pan with the right button, zoom with the wheel, or use the view cube.
 7. **Parts list** shows exactly what you need to print. **3MF** builds the files: open them in **Bambu Studio** and print.
 
 ### What you need to print
