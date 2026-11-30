@@ -67,7 +67,7 @@ The repo contains a Claude Code skill, [`.claude/skills/dungeon-builder/SKILL.md
 repository folder in [Claude Code](https://claude.com/claude-code) and describe the dungeon you want, for example
 *"a ruined castle with a lake, a two-wall high keep with a great hall, bedrooms upstairs, a spiral stair and a tower with battlements"*.
 Claude writes a small script with `scripts/dungeon_lib.py`, checks it with `scripts/validate_dungeon.py` (stacking, stairs, 2-tile
-props...) and gives you a `my-dungeon.json`. Open the tool, press **Load .json**, look at it, tweak it and press **3MF**.
+props...) and gives you a `my-dungeon.json`. Claude can also show it to you straight away: `python scripts/preview_dungeon.py my-dungeon.json` opens your browser on it, `--online` opens this web tool with the dungeon inside the link, `--png` / `--gif` render an image headlessly. You can also drop the .json file on the page, or open `...?load=file.json` / `...#d=<gzip+base64url>` links. Then tweak it and press **3MF**.
 `scripts/make_demo.py` (the demo castle) is the worked example.
 
 ## Run it yourself

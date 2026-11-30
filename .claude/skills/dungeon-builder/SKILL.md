@@ -21,10 +21,16 @@ with `scripts/dungeon_lib.py`, check it with `scripts/validate_dungeon.py`, and 
    `scripts/make_demo.py` is a complete worked example (4 floors, 296 walls, 60 props, 2 stairs): copy its style.
 4. **Validate:** `python scripts/validate_dungeon.py my-dungeon.json`. Fix every `ERROR`; read every `warning` (they usually mean a
    stair that does not meet the floor above). Repeat until `OK`.
-5. **Deliver:** tell the user to open https://giuliopisani1989.github.io/dungeon-builder/ (or a local server on `dist/`), press
-   **Load .json**, look at it in 3D, edit if they like, and press **3MF** for the print files. Give a short summary: floors,
-   walls, tiles, objects, and the parts list (the tool's *Parts list* button shows the exact numbers).
-6. Optional: if a local server and a browser are available, load the file (`window.__b7.restore(json)`) and take a screenshot to check it.
+5. **Preview, no "Load .json" needed:**
+   * `python scripts/preview_dungeon.py my-dungeon.json --png preview.png` renders a screenshot headlessly (needs
+     `pip install playwright pillow && playwright install chromium` once; the first run also builds `dist/`, ~40 s). **Look at the PNG
+     yourself** (Read the image) and fix what you see: missing walls, a stair that does not reach the floor above, props in the wrong room.
+     `--gif out.gif` makes a turntable.
+   * For the user: `python scripts/preview_dungeon.py my-dungeon.json` opens their browser on the dungeon, slowly turning;
+     `--online` opens the web tool with the dungeon already inside the link (no install, no build); `--link` just prints that link.
+6. **Deliver:** give the user the `.json`, the preview image/link, and a short summary (floors, walls, tiles, objects; the tool's
+   *Parts list* button gives the exact print numbers). They can edit it in the tool (drop the .json on the page or **Load .json**) and
+   press **3MF** for the print files.
 
 ## The model (what the JSON holds)
 
@@ -105,7 +111,7 @@ Then `python scripts/validate_dungeon.py my-dungeon.json`.
 ## Editing an existing dungeon
 
 The tool's **Save .json** and `save()` write the same format: load the JSON, change the arrays (or rebuild with `dungeon_lib`) and
-re-validate. Keep the user's existing layout unless asked to change it.
+re-validate and preview. Keep the user's existing layout unless asked to change it.
 
 ## Licence
 
