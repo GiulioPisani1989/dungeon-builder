@@ -6,6 +6,7 @@ copies site/ next to them. The result is plain static files (GitHub Pages / any 
 Pieces (the names are what site/index.html asks for):
   grid, grid2d                       the 5x5 base plates (with wall grooves / thin 2D version)
   tile_<id>_view, tile_<id>          double-sided tiles, light mesh for the 3D view / full resolution for printing
+  stair_1, stair_2                   spiral staircases (one cell, 1 or 2 walls high)
   leaf, frame_round, frame_square    door leaf and window frames
   wall_<shape>_<pattern>_<top>       every wall variant
 """
@@ -24,6 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, "generator"))
 import grid       # noqa: E402
 import tiles      # noqa: E402
 import walls      # noqa: E402
+import stairs     # noqa: E402
 
 DIST = os.path.join(ROOT, "dist")
 MESHES = os.path.join(DIST, "meshes")
@@ -78,6 +80,8 @@ def main():
     for k in range(len(tiles.TILES)):
         save("tile_%d_view" % k, stl(*tiles.tile_one(k, 0.5)))
         save("tile_%d" % k, stl(*tiles.tile_one(k)))
+    for lv in (1, 2):
+        save("stair_%d" % lv, manifold_stl(stairs.build(lv)))
     save("leaf", manifold_stl(walls.build_door_leaf()))
     save("frame_round", manifold_stl(walls.build_window_frame("round")))
     save("frame_square", manifold_stl(walls.build_window_frame("square")))

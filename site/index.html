@@ -57,9 +57,11 @@
   <div class="psec"><div class="crow" style="margin-top:0"><label><input type="checkbox" id="mode2d"> <b>2D mode</b> &ndash; tiles only, no walls, thin light grid</label></div></div>
   <div class="psec" id="secFloors"><div class="psec-title">Floors</div>
     <div class="crow"><span>number of floors</span><input type="number" id="nLayers" min="1" max="6" value="1"></div>
-    <div class="row" id="lvlBtns" style="margin-top:6px"></div></div>
+    <div class="row" id="lvlBtns" style="margin-top:6px"></div>
+    <div class="crow"><label><input type="checkbox" id="cutChk"> hide the floors above the selected one</label></div></div>
   <div class="psec"><div class="psec-title" id="layerTitle">Floor 1</div>
     <div class="crow"><span>grids</span><input type="number" id="gxIn" min="1" max="4" value="1"><span>&times;</span><input type="number" id="gyIn" min="1" max="4" value="1"><span style="font-size:.6rem">(5x5 cells each)</span></div>
+    <div class="crow"><span>position</span><input type="number" id="oxIn" min="0" max="6" value="0"><span>,</span><input type="number" id="oyIn" min="0" max="6" value="0"><span style="font-size:.6rem">(grids)</span></div>
     <div id="floorRow"><div class="crow"><label><input type="checkbox" id="floorChk" checked> with floor (printed grid)</label></div>
     <div style="font-size:.6rem;color:var(--muted);margin-top:3px">without a floor the walls stack directly on the walls of the floor below</div></div></div>
   <div class="psec"><div class="psec-title">Tool</div>
@@ -69,9 +71,13 @@
     <div class="psec-title" style="margin-top:8px">Tile colour</div>
     <div class="row" id="tcolBtns"></div>
     <div class="crow"><input type="color" id="tcolIn" value="#8E9089"><span>custom colour</span></div></div>
+  <div class="psec"><div class="psec-title">Spiral stairs (one cell)</div>
+    <div class="row" id="stairBtns"></div>
+    <div style="font-size:.6rem;color:var(--muted);margin-top:3px">The stair rises through the empty cell of the next floor's grid. Uses the tile colour.</div></div>
   <div id="wallSecs">
   <div class="psec"><div class="psec-title">Wall: shape</div>
     <div class="row" id="shapeBtns"></div>
+    <div style="font-size:.6rem;color:var(--muted);margin-bottom:4px">Click a wall that has a <b>socket</b> top and the new wall is stacked on it (up to 4 high). Erase removes the top one.</div>
     <div class="psec-title" style="margin-top:8px">Top (upper connection)</div>
     <div class="row" id="topBtns"></div>
     <div style="font-size:.6rem;color:var(--muted);margin-bottom:4px">bottom: always pegs</div>
@@ -84,7 +90,8 @@
     <div class="crow"><input type="color" id="leafColor" value="#6b4a2f"><span>leaf and frame</span></div></div></div>
   <div class="psec"><div class="crow" style="margin-top:0"><span>transparent grid</span><button class="btn on2" id="gridTr">ON</button></div></div>
   <div class="psec"><div class="row">
-    <button class="btn act" id="bomBtn">Parts list</button><button class="btn act" id="exportBtn">3MF</button><button class="btn" id="clearBtn">Clear</button></div></div>
+    <button class="btn act" id="bomBtn">Parts list</button><button class="btn act" id="exportBtn">3MF</button><button class="btn" id="clearBtn">Clear</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="demoBtn">Demo castle</button><button class="btn" id="saveBtn">Save .json</button><button class="btn" id="loadBtn">Load .json</button><input type="file" id="loadFile" accept=".json" hidden></div></div>
   <div class="psec" style="font-size:.62rem;color:var(--muted);line-height:1.5;border:none">Dungeon Builder &middot; free, open source<br>Code: MIT &middot; Models: CC BY-NC 4.0<br><a href="https://github.com/GiulioPisani1989/dungeon-builder" target="_blank" rel="noopener" style="color:var(--accent)">github.com/GiulioPisani1989/dungeon-builder</a></div>
 </div>
 
@@ -118,11 +125,11 @@ const TOPS=[['socket','Socket (extendable)'],['peg','Double peg'],['flat','Flat 
 const PATS=[['brick','Bricks'],['blocks','Blocks'],['rubble','Rubble'],['planks','Planks'],['rock','Rock'],
   ['courses','Courses'],['herringbone','Herringbone'],['logs','Logs'],['timber','Timber'],['cobblemix','Cobble mix']];
 const COLS=['#8E9089','#D9C48A','#6B4A2F','#4F8A2B','#9D432C','#3F7FBF','#E8E4DC','#2B2B2B'];
-const MAXL=6;
+const MAXL=6, MAXS=4;
 
 /* ---- state: every floor has its own grids, tiles and walls ---- */
 const S={mode2d:false,n:1,lvl:0,tool:'tile',tile:0,tcol:'#8E9089',shape:'intact',top:'socket',pat:'brick',wcol:'#8E9089',gridTr:true,
-  layers:[],tiles:[],hw:[],vw:[]};
+  layers:[],tiles:[],hw:[],vw:[],stair:1,cut:false};
 const mk=(r,c)=>Array.from({length:r},()=>new Array(c).fill(null));
 const dims=l=>({CX:S.layers[l].gx*CN,CY:S.layers[l].gy*CN});
 function allocLayer(l){
@@ -133,14 +140,16 @@ function allocLayer(l){
 }
 function setLayers(n){
   n=Math.max(1,Math.min(MAXL,n|0));S.n=n;
-  while(S.layers.length<n){S.layers.push({gx:1,gy:1,floor:true});allocLayer(S.layers.length-1);}
+  while(S.layers.length<n){S.layers.push({gx:1,gy:1,ox:0,oy:0,floor:true});allocLayer(S.layers.length-1);}
   S.layers.length=n;S.tiles.length=n;S.hw.length=n;S.vw.length=n;
   if(S.lvl>=n)S.lvl=n-1;
 }
 /* z of the grid plate and of the wall bottom of a floor: a floor without grid has its walls sitting right on the walls below */
-function zOf(l){let z=0;for(let k=0;k<l;k++)z+=(S.layers[k].floor?H:0)+HB;return {zg:z,zw:z+(S.layers[l].floor?H:0)};}
+/* a floor is as high as its tallest wall stack (at least 1 wall) */
+function hOf(l){let m=1;[S.hw[l],S.vw[l]].forEach(a=>a&&a.forEach(r=>r.forEach(c=>{if(c&&c.length>m)m=c.length;})));return m;}
+function zOf(l){let z=0;for(let k=0;k<l;k++)z+=(S.layers[k].floor?H:0)+hOf(k)*HB;return {zg:z,zw:z+(S.layers[l].floor?H:0)};}
 setLayers(1);
-const nEff=()=>S.mode2d?1:S.n;
+const nEff=()=>S.mode2d?1:(S.cut?S.lvl+1:S.n);
 const wallSpec=()=>{
   let sh=S.shape,top=S.top,pat=S.pat;
   if(sh==='broken'||sh==='crenel')top='flat';
@@ -165,8 +174,8 @@ const d1=new THREE.DirectionalLight(0xffeedd,.8);d1.position.set(300,-400,600);s
 const d2=new THREE.DirectionalLight(0x88aacc,.35);d2.position.set(-300,300,200);scene.add(d2);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),new THREE.MeshBasicMaterial({color:0x2a2822}));
 floor.position.z=-.5;scene.add(floor);
-function extent(){let gx=1,gy=1;S.layers.forEach(L=>{gx=Math.max(gx,L.gx);gy=Math.max(gy,L.gy);});return {gx,gy};}
-function centre(){const e=S.mode2d?{gx:S.layers[0].gx,gy:S.layers[0].gy}:extent(),t=zOf(nEff()-1);return new THREE.Vector3(e.gx*PLATE/2,e.gy*PLATE/2,(t.zw+(S.mode2d?0:HB))/2);}
+function extent(){let gx=1,gy=1;for(let l=0;l<S.n;l++){const L=S.layers[l];gx=Math.max(gx,L.ox+L.gx);gy=Math.max(gy,L.oy+L.gy);}return {gx,gy};}
+function centre(){const e=S.mode2d?{gx:S.layers[0].gx,gy:S.layers[0].gy}:extent(),t=zOf(nEff()-1);return new THREE.Vector3(e.gx*PLATE/2,e.gy*PLATE/2,(t.zw+(S.mode2d?0:hOf(nEff()-1)*HB))/2);}
 function viewPos(v){
   const c=centre(),e=extent(),D=Math.max(e.gx,e.gy)*PLATE*1.25+150+nEff()*30;
   const dirs={iso:[.7,-1,.9],top:[0,-.001,1.6],front:[0,-1,.35],back:[0,1,.35],right:[1,0,.35],left:[-1,0,.35]};
@@ -221,23 +230,24 @@ async function rebuild(){
   const add=(promise,fn)=>jobs.push(promise.then(g=>{if(my===token)fn(g);}));
   const lc=document.getElementById('leafColor').value;
   for(let l=0;l<nEff();l++){
-    const L=S.layers[l],{CX,CY}=dims(l),{zg,zw}=zOf(l);
+    const L=S.layers[l],{CX,CY}=dims(l),{zg,zw}=zOf(l),OX=L.ox*PLATE,OY=L.oy*PLATE;
     if(L.floor)for(let a=0;a<L.gx;a++)for(let b=0;b<L.gy;b++)
       add(geo(S.mode2d?'grid2d':'grid'),g=>{
         const m=new THREE.Mesh(g,S.gridTr?material('#ffffff',{transparent:true,opacity:.32,depthWrite:false}):material('#e8e8e8'));
-        m.position.set(a*PLATE,b*PLATE,zg);m.renderOrder=2;grp.add(m);});
+        m.position.set((L.ox+a)*PLATE,(L.oy+b)*PLATE,zg);m.renderOrder=2;grp.add(m);});
     for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){
       const t=S.tiles[l][j][i];if(!t||!L.floor)continue;
+      if(t.stair){add(geo('stair_'+t.stair),g=>{const m=new THREE.Mesh(g,material(t.color));m.position.set(OX+i*P+P/2,OY+j*P+P/2,zg+TILE_Z0);grp.add(m);});continue;}
       add(geo('tile_'+t.id+'_view',g=>g.translate(-TILE/2,-TILE/2,-TH/2)),g=>{
         const m=new THREE.Mesh(g,material(t.color));
-        m.position.set(i*P+P/2,j*P+P/2,zg+TILE_Z0+TH/2);if(t.face)m.rotation.y=Math.PI;grp.add(m);});
+        m.position.set(OX+i*P+P/2,OY+j*P+P/2,zg+TILE_Z0+TH/2);if(t.face)m.rotation.y=Math.PI;grp.add(m);});
     }
-    const wallAt=(w,x,y,rot)=>{
-      const put=(g,col)=>{const m=new THREE.Mesh(g,material(col));m.position.set(x,y,zw);m.rotation.z=rot;grp.add(m);};
+    const wallAt=(stack,x,y,rot)=>stack.forEach((w,k)=>{
+      const put=(g,col)=>{const m=new THREE.Mesh(g,material(col));m.position.set(OX+x,OY+y,zw+k*HB);m.rotation.z=rot;grp.add(m);};
       add(geo(wallUrl(w)),g=>put(g,w.color));
       if(w.shape==='door')add(geo('leaf'),g=>put(g,lc));
       if(w.shape==='window_round'||w.shape==='window_square')add(geo('frame_'+(w.shape==='window_round'?'round':'square')),g=>put(g,lc));
-    };
+    });
     if(!S.mode2d){
     for(let j=0;j<=CY;j++)for(let i=0;i<CX;i++){const w=S.hw[l][j][i];if(w)wallAt(w,i*P+P/2,j*P,0);}
     for(let j=0;j<CY;j++)for(let i=0;i<=CX;i++){const w=S.vw[l][j][i];if(w)wallAt(w,i*P,j*P+P/2,Math.PI/2);}
@@ -256,8 +266,9 @@ ghost.visible=false;ghost.renderOrder=5;scene.add(ghost);
 function pick(cx,cy){
   const r=canvas.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);
   ray.setFromCamera(ndc,camera);
-  const {CX,CY}=dims(S.lvl),pl=new THREE.Plane(new THREE.Vector3(0,0,1),-zOf(S.lvl).zw),pt=new THREE.Vector3();
+  const {CX,CY}=dims(S.lvl),pl=new THREE.Plane(new THREE.Vector3(0,0,1),-zOf(S.lvl).zw),pt=new THREE.Vector3(),LL=S.layers[S.lvl];
   if(!ray.ray.intersectPlane(pl,pt))return null;
+  pt.x-=LL.ox*PLATE;pt.y-=LL.oy*PLATE;
   if(pt.x<-R||pt.y<-R||pt.x>CX*P+R||pt.y>CY*P+R)return null;
   const i=Math.min(CX-1,Math.max(0,Math.floor(pt.x/P))),j=Math.min(CY-1,Math.max(0,Math.floor(pt.y/P)));
   const dL=pt.x-i*P,dR=(i+1)*P-pt.x,dB=pt.y-j*P,dT=(j+1)*P-pt.y,m=Math.min(dL,dR,dB,dT);
@@ -267,12 +278,12 @@ function pick(cx,cy){
 }
 function showGhost(h){
   if(!h){ghost.visible=false;return;}
-  const z=zOf(S.lvl).zw;ghost.visible=true;
+  const LL=S.layers[S.lvl],ox=LL.ox*PLATE,oy=LL.oy*PLATE,z=zOf(S.lvl).zw;ghost.visible=true;
   const wallMode=S.tool==='wall'||(S.tool==='erase'&&h.near);
-  if(wallMode){const e=h.edge;
-    if(e.k==='h'){ghost.scale.set(P-1,R,HB);ghost.position.set(e.i*P+P/2,e.j*P,z+HB/2);}
-    else{ghost.scale.set(R,P-1,HB);ghost.position.set(e.i*P,e.j*P+P/2,z+HB/2);}
-  }else{ghost.scale.set(TILE,TILE,4);ghost.position.set(h.i*P+P/2,h.j*P+P/2,z+2);}
+  if(wallMode){const e=h.edge,st=(e.k==='h'?S.hw[S.lvl]:S.vw[S.lvl])[e.j][e.i],hh=st?st.length:0,zb=z+(S.tool==='erase'?Math.max(0,hh-1):hh)*HB;
+    if(e.k==='h'){ghost.scale.set(P-1,R,HB);ghost.position.set(ox+e.i*P+P/2,oy+e.j*P,zb+HB/2);}
+    else{ghost.scale.set(R,P-1,HB);ghost.position.set(ox+e.i*P,oy+e.j*P+P/2,zb+HB/2);}
+  }else{ghost.scale.set(TILE,TILE,S.tool==='stair'?HB*S.stair:4);ghost.position.set(ox+h.i*P+P/2,oy+h.j*P+P/2,z+(S.tool==='stair'?HB*S.stair/2:2));}
   ghost.material.color.set(S.tool==='erase'?0xcc3333:0xd4693a);
 }
 function place(h){
@@ -282,9 +293,17 @@ function place(h){
     if(!S.layers[l].floor){toast('This floor has no floor grid: enable it to place tiles');return;}
     const t=TILES[S.tile],cur=S.tiles[l][h.j][h.i],nt={id:t.id,face:t.face,color:S.tcol};
     S.tiles[l][h.j][h.i]=same(cur,nt)?null:nt;}
-  else if(S.tool==='wall'){const arr=e.k==='h'?S.hw[l]:S.vw[l],w=wallSpec();
-    arr[e.j][e.i]=same(arr[e.j][e.i],w)?null:w;}
-  else{ if(h.near){(e.k==='h'?S.hw[l]:S.vw[l])[e.j][e.i]=null;} else S.tiles[l][h.j][h.i]=null; }
+  else if(S.tool==='stair'){
+    if(!S.layers[l].floor){toast('This floor has no floor grid: enable it to place stairs');return;}
+    const cur=S.tiles[l][h.j][h.i],ns={stair:S.stair,color:S.tcol};
+    S.tiles[l][h.j][h.i]=same(cur,ns)?null:ns;}
+  else if(S.tool==='wall'){const arr=e.k==='h'?S.hw[l]:S.vw[l],w=wallSpec(),st=arr[e.j][e.i];
+    if(!st)arr[e.j][e.i]=[w];
+    else{const top=st[st.length-1];
+      if(top.top==='socket'&&st.length<MAXS)st.push(w);
+      else if(top.top==='socket'){toast('Maximum '+MAXS+' walls high');return;}
+      else{st[st.length-1]=w;toast('The top of that wall has no socket: it was replaced instead of stacked');}}}
+  else{ if(h.near){const arr=e.k==='h'?S.hw[l]:S.vw[l],st=arr[e.j][e.i];if(st){st.pop();if(!st.length)arr[e.j][e.i]=null;}} else S.tiles[l][h.j][h.i]=null; }
   rebuild();
 }
 let pd=null;
@@ -301,21 +320,21 @@ function mkBtns(id,items,get,set,cls){
   el._get=get;el._cls=cls||'on';
 }
 function refresh(){
-  ['lvlBtns','toolBtns','tileBtns','tcolBtns','shapeBtns','topBtns','patBtns','wcolBtns'].forEach(id=>{
+  ['lvlBtns','toolBtns','stairBtns','tileBtns','tcolBtns','shapeBtns','topBtns','patBtns','wcolBtns'].forEach(id=>{
     const el=document.getElementById(id);el.querySelectorAll('button').forEach(b=>b.classList.toggle(el._cls,el._get()===b._v));});
   const sh=S.shape;document.getElementById('topBtns').style.opacity=(sh==='broken'||sh==='crenel')?.4:1;
   document.getElementById('patBtns').style.opacity=(sh==='rune'||sh==='cage')?.4:1;
   document.querySelectorAll('#tileBtns .chip').forEach(c=>{c.style.background=S.tcol;});
   const L=S.layers[S.lvl];
   document.getElementById('layerTitle').textContent='Floor '+(S.lvl+1);
-  document.getElementById('gxIn').value=L.gx;document.getElementById('gyIn').value=L.gy;
+  document.getElementById('oxIn').value=L.ox;document.getElementById('oyIn').value=L.oy;document.getElementById('cutChk').checked=S.cut;document.getElementById('gxIn').value=L.gx;document.getElementById('gyIn').value=L.gy;
   document.getElementById('floorChk').checked=L.floor;document.getElementById('nLayers').value=S.n;
 }
 function buildLevelBtns(){
   mkBtns('lvlBtns',Array.from({length:S.n},(_,n)=>({value:n,label:'F'+(n+1)})),()=>S.lvl,n=>{S.lvl=n;rebuild();},'on2');
 }
 buildLevelBtns();
-mkBtns('toolBtns',[['tile','Tile'],['wall','Wall'],['erase','Erase']].map(a=>({value:a[0],label:a[1]})),()=>S.tool,v=>{S.tool=v;});
+mkBtns('toolBtns',[['tile','Tile'],['stair','Stairs'],['wall','Wall'],['erase','Erase']].map(a=>({value:a[0],label:a[1]})),()=>S.tool,v=>{S.tool=v;});
 (function(){const el=document.getElementById('tileBtns');el.innerHTML='';
   for(let id=0;id<5;id++){const pill=document.createElement('span');pill.className='pill';
     pill.innerHTML='<span class="chip"></span>';
@@ -324,7 +343,8 @@ mkBtns('toolBtns',[['tile','Tile'],['wall','Wall'],['erase','Erase']].map(a=>({v
       if(!f){const sl=document.createElement('span');sl.className='sl';sl.textContent='/';pill.appendChild(sl);}});
     el.appendChild(pill);}
   el._get=()=>S.tile;el._cls='on';})();
-mkBtns('tcolBtns',COLS.map(c=>({value:c,sw:1})),()=>S.tcol,v=>{S.tcol=v;S.tool='tile';document.getElementById('tcolIn').value=v;},'on');
+mkBtns('stairBtns',[1,2].map(n=>({value:n,label:n+(n===1?' wall high':' walls high')})),()=>S.stair,v=>{S.stair=v;S.tool='stair';});
+mkBtns('tcolBtns',COLS.map(c=>({value:c,sw:1})),()=>S.tcol,v=>{S.tcol=v;if(S.tool!=='stair')S.tool='tile';document.getElementById('tcolIn').value=v;},'on');
 mkBtns('shapeBtns',SHAPES.map(a=>({value:a[0],label:a[1]})),()=>S.shape,v=>{S.shape=v;S.tool='wall';});
 mkBtns('topBtns',TOPS.map(a=>({value:a[0],label:a[1]})),()=>S.top,v=>{S.top=v;S.tool='wall';});
 mkBtns('patBtns',PATS.map(a=>({value:a[0],label:a[1]})),()=>S.pat,v=>{S.pat=v;S.tool='wall';});
@@ -334,8 +354,10 @@ document.getElementById('wcolIn').oninput=e=>{S.wcol=e.target.value;S.tool='wall
 document.getElementById('leafColor').oninput=()=>rebuild();
 document.getElementById('nLayers').onchange=e=>{setLayers(+e.target.value||1);buildLevelBtns();refresh();rebuild();};
 function layerGrid(){const L=S.layers[S.lvl];
+  L.ox=Math.max(0,Math.min(6,+document.getElementById('oxIn').value||0));L.oy=Math.max(0,Math.min(6,+document.getElementById('oyIn').value||0));
   L.gx=Math.max(1,Math.min(4,+document.getElementById('gxIn').value||1));L.gy=Math.max(1,Math.min(4,+document.getElementById('gyIn').value||1));
   allocLayer(S.lvl);refresh();rebuild();}
+document.getElementById('oxIn').onchange=layerGrid;document.getElementById('oyIn').onchange=layerGrid;document.getElementById('cutChk').onchange=e=>{S.cut=e.target.checked;rebuild();};
 document.getElementById('gxIn').onchange=layerGrid;document.getElementById('gyIn').onchange=layerGrid;
 document.getElementById('floorChk').onchange=e=>{S.layers[S.lvl].floor=e.target.checked;rebuild();};
 document.getElementById('gridTr').onclick=function(){S.gridTr=!S.gridTr;this.textContent=S.gridTr?'ON':'OFF';this.classList.toggle('on2',S.gridTr);rebuild();};
@@ -351,20 +373,34 @@ document.getElementById('mode2d').onchange=e=>{
 };
 document.getElementById('menuBtn').onclick=()=>document.getElementById('panel').classList.toggle('open');
 document.getElementById('clearBtn').onclick=()=>{if(confirm('Clear everything?')){for(let l=0;l<S.n;l++){S.tiles[l]=null;S.hw[l]=null;S.vw[l]=null;allocLayer(l);}rebuild();}};
+
+/* ---- save / load / demo ---- */
+function snapshot(){return {v:2,n:S.n,layers:S.layers,tiles:S.tiles,hw:S.hw,vw:S.vw};}
+function restore(d){
+  S.mode2d=false;applyMode();document.getElementById('mode2d').checked=false;applyModeUI();
+  S.n=d.n;S.layers=d.layers.map(L=>Object.assign({ox:0,oy:0},L));S.tiles=d.tiles;S.hw=d.hw;S.vw=d.vw;S.lvl=0;S.cut=false;
+  const up=a=>a.forEach(r=>r.forEach((c,i)=>{if(c&&!Array.isArray(c))r[i]=[c];}));S.hw.forEach(up);S.vw.forEach(up);
+  buildLevelBtns();refresh();rebuild();animateTo('iso');}
+document.getElementById('saveBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));a.download='my-dungeon.json';document.body.appendChild(a);a.click();a.remove();};
+document.getElementById('loadBtn').onclick=()=>document.getElementById('loadFile').click();
+document.getElementById('loadFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{restore(JSON.parse(await f.text()));}catch(x){toast('Cannot read that file');}e.target.value='';};
+async function loadDemo(){try{restore(await (await fetch('demos/castle.json')).json());}catch(x){toast('Demo not found');}}
+document.getElementById('demoBtn').onclick=loadDemo;
 document.getElementById('bomClose').onclick=()=>{document.getElementById('bom').hidden=true;};
 refresh();
 
 /* ---- bill of materials / export ---- */
 function spec(){
-  const tiles={},walls={};let grids=0,grids2d=0;
-  for(let l=0;l<nEff();l++){
+  const tiles={},walls={},stairs={};let grids=0,grids2d=0;
+  for(let l=0;l<(S.mode2d?1:S.n);l++){
     const L=S.layers[l],{CX,CY}=dims(l);if(L.floor){if(S.mode2d)grids2d+=L.gx*L.gy;else grids+=L.gx*L.gy;}
-    for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){const t=S.tiles[l][j][i];if(t&&L.floor){const k=t.id+'|'+t.color;tiles[k]=tiles[k]||{id:t.id,color:t.color,n:0};tiles[k].n++;}}
+    for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){const t=S.tiles[l][j][i];if(t&&t.stair&&L.floor){const k=t.stair+'|'+t.color;stairs[k]=stairs[k]||{levels:t.stair,color:t.color,n:0};stairs[k].n++;}
+      else if(t&&L.floor){const k=t.id+'|'+t.color;tiles[k]=tiles[k]||{id:t.id,color:t.color,n:0};tiles[k].n++;}}
     if(S.mode2d)continue;
-    const addW=w=>{if(!w)return;const k=JSON.stringify(w);walls[k]=walls[k]||{w:w,n:0};walls[k].n++;};
+    const addW=st=>{if(!st)return;st.forEach(w=>{const k=JSON.stringify(w);walls[k]=walls[k]||{w:w,n:0};walls[k].n++;});};
     S.hw[l].forEach(r=>r.forEach(addW));S.vw[l].forEach(r=>r.forEach(addW));
   }
-  return {name:S.mode2d?'dungeon2d':'dungeon',grids:grids,grids2d:grids2d,tiles:Object.values(tiles),
+  return {name:S.mode2d?'dungeon2d':'dungeon',grids:grids,grids2d:grids2d,tiles:Object.values(tiles),stairs:Object.values(stairs),
     walls:Object.values(walls).map(o=>Object.assign({},o.w,{n:o.n})),leafColor:document.getElementById('leafColor').value};
 }
 const nameOf=(arr,v)=>(arr.find(a=>a[0]===v)||[v,v])[1];
@@ -373,6 +409,7 @@ function bomHtml(){
   let h=ln('Floors',S.mode2d?1:S.n)+ln('5x5 grids (white)',sp.grids+sp.grids2d);
   h+=ln('Tile',sp.tiles.reduce((a,t)=>a+t.n,0),1);
   sp.tiles.forEach(t=>{const f=TILES.filter(x=>x.id===t.id).map(x=>x.name).join(' / ');h+=ln('<span class="chip" style="background:'+t.color+'"></span>'+f,t.n);});
+  if(sp.stairs.length){h+=ln('Spiral stairs',sp.stairs.reduce((a,t)=>a+t.n,0),1);sp.stairs.forEach(t=>{h+=ln('<span class="chip" style="background:'+t.color+'"></span>'+t.levels+(t.levels===1?' wall':' walls')+' high',t.n);});}
   h+=ln('Walls',sp.walls.reduce((a,w)=>a+w.n,0),1);
   let leaf=0,frm=0;
   sp.walls.forEach(w=>{h+=ln(nameOf(SHAPES,w.shape)+' &middot; '+(w.shape==='rune'?'runes':nameOf(PATS,w.pattern))+' &middot; '+nameOf(TOPS,w.top)+' <span class="chip" style="background:'+w.color+'"></span>',w.n);
@@ -387,14 +424,19 @@ document.getElementById('bomBtn').onclick=()=>{document.getElementById('bomBody'
 let tt;function toast(m){const t=document.getElementById('toast');t.innerHTML=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),7000);}
 document.getElementById('exportBtn').onclick=async function(){
   const sp=spec();
-  if(!sp.grids&&!sp.grids2d&&!sp.tiles.length&&!sp.walls.length){toast('Nothing to export');return;}
+  if(!sp.grids&&!sp.grids2d&&!sp.tiles.length&&!sp.walls.length&&!sp.stairs.length){toast('Nothing to export');return;}
   toast('building the 3MF files… (one colour per plate)');
   try{
     const settings=await (await fetch('bambu_a1mini_settings.json')).json();
     const files=await exportDungeon(sp,loadMesh,settings,n=>{});
     let msg='<b>3MF ready</b> &ndash; open in Bambu Studio<br>';
-    files.forEach((f,k)=>{msg+=f.name+': '+f.plates.length+' plates ('+f.plates.map(p=>p.length).join('+')+' parts)<br>';
-      setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);},k*800);});
+    const dl=(blob,name,k)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);},k*800);
+    let np=0;files.forEach(f=>{np+=f.plates.length;});
+    if(files.length>3){                       /* big dungeon: one zip instead of many downloads */
+      const z=new JSZip();files.forEach(f=>z.file(f.name,f.blob));
+      msg+=files.length+' files, '+np+' plates in one zip (a big dungeon is split to keep every 3MF small)';
+      dl(await z.generateAsync({type:'blob',compression:'STORE'}),'dungeon_3mf_files.zip',0);
+    }else files.forEach((f,k)=>{msg+=f.name+': '+f.plates.length+' plates ('+f.plates.map(p=>p.length).join('+')+' parts)<br>';dl(f.blob,f.name,k);});
     toast(msg);
   }catch(e){toast('Error: '+e.message);}
 };
@@ -403,7 +445,7 @@ document.getElementById('exportBtn').onclick=async function(){
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;
   if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
 (function loop(){requestAnimationFrame(loop);resize();tickAnim();controls.update();renderer.render(scene,camera);syncCube();})();
-window.__b7={S,rebuild,spec,setLayers,allocLayer,zOf,renderer,scene,camera,controls,floor,centre};
+window.__b7={place,restore,loadDemo,hOf,S,rebuild,spec,setLayers,allocLayer,zOf,renderer,scene,camera,controls,floor,centre};
 rebuild();
 })();
 </script>

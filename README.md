@@ -10,6 +10,10 @@ grids that hold everything together. No supports, one colour per plate, no accou
 
 ![Dungeon Builder](docs/screenshot.png)
 
+![Demo castle: 4 floors, turning and adding / removing floors](makerworld/images/Dungeon-Builder_09_castle_turntable.gif)
+
+*The built-in demo (button **Demo castle**): lake, lawn and path on floor 1, a two-wall high castle with a great hall, rooms above, curtain wall + tower, battlements.*
+
 ## What is it?
 
 A "Lego-like" dungeon system built around a **base grid** that every other piece plugs into:
@@ -20,6 +24,7 @@ A "Lego-like" dungeon system built around a **base grid** that every other piece
 | **Tiles (25.0 mm)** | Loose, double-sided floor tiles that sit in standard **25.4 mm (1 inch)** cells. 5 tiles × 2 faces = 10 terrains: Flagstone / Gravel, Dirt / Planks, Grass / Tiles, Sand / Cracked earth, Water / Ice. Pick any colour per tile. Flip them over to change terrain. |
 | **Walls** | One wall per cell edge, 25.4 mm tall, with pegs underneath that lock into the grid. The top can be a **socket** (another wall or a whole new floor plugs on top, so the dungeon extends upwards), **double pegs**, or **flat** (truncated). Shapes: intact, round window, square window, door, runes, cage, broken, crenellated. 10 stone/brick/wood patterns. |
 | **Doors & window frames** | Separate parts that snap into holes in the wall (the door leaf really swings; the window frames are cross-barred inserts). |
+| **Spiral stairs** | A one-cell staircase (1 or 2 walls high) that drops into a cell like a tile and rises through the empty cell of the next floor's grid. Solid steps, prints upright without supports. |
 | **2D mode** | Only want a flat battle map? Switch it on: a much thinner and lighter grid (0.85 mm, ~80 % less plastic than the wall grid) with the same tiles (they drop in from the top) and joints, no walls. |
 
 Everything is designed to print **without supports**: 45° chamfers instead of overhangs, walls laid flat, pegs sized with 0.2 mm
@@ -31,9 +36,11 @@ clearance per side.
    printed grid: its walls then stack directly on the walls of the floor below.
 2. Choose the **Tile** tool: pick a terrain pill (the two faces are side by side – click the one you want on top) and a colour,
    then click cells.
-3. Choose the **Wall** tool: pick shape, top connection, pattern and colour, then click the edge you want. Use **Erase** to remove.
-4. Orbit with the middle mouse button (you can also look from below), pan with the right button, zoom with the wheel, or use the view cube.
-5. **Parts list** shows exactly what you need to print. **3MF** builds the files: open them in **Bambu Studio** and print.
+3. Choose the **Wall** tool: pick shape, top connection, pattern and colour, then click the edge you want. Use **Erase** to remove. **Save / Load .json** keeps your dungeon.
+4. Walls **stack**: click a wall that has a *socket* top again and the new wall is added on top (up to 4 high, whatever its own top is); Erase removes the top one. A floor is as high as its tallest stack. Each floor can have its own position (in grids), so an upper floor can cover just part of the one below; tick *hide the floors above* to work on a lower floor.
+5. Stairs: choose **Stairs** (1 or 2 walls high), click a cell; leave the same cell empty on the floor above.
+6. Orbit with the middle mouse button (you can also look from below), pan with the right button, zoom with the wheel, or use the view cube.
+7. **Parts list** shows exactly what you need to print. **3MF** builds the files: open them in **Bambu Studio** and print.
 
 ### What you need to print
 
@@ -92,7 +99,7 @@ makerworld/  one 3MF with every part + a zip with all STL files, PDF guide, cove
 
 ## Status and roadmap
 
-This is a first public version. Planned: combining tiles and walls into larger prefab rooms, colour-change (multi-colour per plate) printing, corner
+This is a first public version. Done since: wall stacking, floors with an offset, spiral stairs, demo castle. Planned: combining tiles and walls into larger prefab rooms, colour-change (multi-colour per plate) printing, corner
 pieces for walls, more terrains and wall styles. Ideas and pull requests are welcome.
 
 ## License
@@ -101,4 +108,4 @@ pieces for walls, more terrains and wall styles. Ideas and pull requests are wel
 - **Models, 3MF/STL files and patterns:** [CC BY-NC 4.0](LICENSE-MODELS.md) – free to print and remix for non-commercial use, with credit.
 
 Not affiliated with Bambu Lab. "Bambu Lab" and "A1 mini" are trademarks of their owners; the bundled project settings are
-a stock-based A1 mini profile with a first-layer/Z-offset tweak.
+the stock Bambu Studio A1 mini profile.

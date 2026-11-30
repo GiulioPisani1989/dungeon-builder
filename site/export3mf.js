@@ -111,6 +111,7 @@
     if (spec.grids) out.push({ key: "grid", mesh: "grid", flat: false, n: spec.grids, color: "#FFFFFF", name: "grid_5x5" });
     if (spec.grids2d) out.push({ key: "grid2d", mesh: "grid2d", flat: false, n: spec.grids2d, color: "#FFFFFF", name: "grid2d_5x5" });
     (spec.tiles || []).forEach(t => out.push({ key: "tile" + t.id + t.color, mesh: "tile_" + t.id, flat: false, n: t.n, color: t.color || TILE_HEX[t.id], name: "tile_" + t.id }));
+    (spec.stairs || []).forEach(t => out.push({ key: "stair" + t.levels + t.color, mesh: "stair_" + t.levels, flat: false, n: t.n, color: t.color, name: "spiral_stair_" + t.levels + "wall" }));
     const leafc = spec.leafColor || "#6b4a2f";
     let leaves = 0; const frames = { round: 0, square: 0 };
     (spec.walls || []).forEach(w => {
@@ -204,8 +205,19 @@
       }
       const plates = [];
       for (let s = 1; s <= mine.length; s++) packGroup(items.filter(i => i.slot === s)).forEach(p => plates.push(p));
-      const fname = "dungeon" + (chunks.length > 1 ? "_" + (c + 1) : "") + "_a1mini.3mf";
-      files.push(await build3mf(items, mine, settings, plates, fname));
+      /* a 3MF is plain XML: keep every file below ~120 MB of XML (big dungeons are split over several files, whole plates each) */
+      const size = m => m.v.length / 3 * 52 + m.t.length * 16, LIMIT = 120e6, groups = [];
+      let cur = [], sz = 0;
+      plates.forEach(pl => {
+        const ps = pl.reduce((a, e) => a + size(e[0].mesh), 0);
+        if (cur.length && sz + ps > LIMIT) { groups.push(cur); cur = []; sz = 0; }
+        cur.push(pl); sz += ps;
+      });
+      if (cur.length) groups.push(cur);
+      for (let g = 0; g < groups.length; g++) {
+        const fname = "dungeon" + (chunks.length > 1 ? "_c" + (c + 1) : "") + (groups.length > 1 ? "_p" + (g + 1) : "") + "_a1mini.3mf";
+        files.push(await build3mf(groups[g].flat().map(e => e[0]), mine, settings, groups[g], fname));
+      }
     }
     return files;
   }
