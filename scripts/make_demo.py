@@ -3,64 +3,14 @@ rooms above, curtain wall + tower, battlements).   python scripts/make_demo.py
 
 Same format as the "Save .json" button of the tool. Coordinates are cells: x to the right, y up (away from the front).
 """
-import json
-import math
 import os
+import sys
+import math
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dungeon_lib import *  # noqa: E402,F401,F403
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-
-STONE, SAND, WOOD, GRASS, RED, WATER, PALE, DARK = "#8E9089", "#D9C48A", "#6B4A2F", "#4F8A2B", "#9D432C", "#3F7FBF", "#E8E4DC", "#2B2B2B"
-FLOOR = "#B9B4A6"
-CN = 5
-
-
-class Floor:
-    def __init__(self, gx, gy, ox=0, oy=0, floor=True):
-        self.L = {"gx": gx, "gy": gy, "ox": ox, "oy": oy, "floor": floor}
-        self.cx, self.cy = gx * CN, gy * CN
-        self.used = set()
-        self.tiles = [[None] * self.cx for _ in range(self.cy)]
-        self.hw = [[None] * self.cx for _ in range(self.cy + 1)]
-        self.vw = [[None] * (self.cx + 1) for _ in range(self.cy)]
-
-    def tile(self, i, j, tid, face, color):
-        self.tiles[j][i] = {"id": tid, "face": face, "color": color}
-
-    def stair(self, i, j, levels, color):
-        self.tiles[j][i] = {"stair": levels, "color": color}
-
-    def obj(self, i, j, name, color, tid=1, face=1, rot=0, h=0, two=False):
-        """a prop fused with a tile; two=True: bed/bathtub/cart also take the neighbour cell in direction rot"""
-        dd = [(1, 0), (0, 1), (-1, 0), (0, -1)][rot // 90]
-        base = {"id": tid, "face": face, "color": color}
-        assert (i, j) not in self.used, (i, j)
-        self.used.add((i, j))
-        self.tiles[j][i] = dict(base, obj=name, rot=rot, h=h)
-        if two:
-            assert (i + dd[0], j + dd[1]) not in self.used, (i + dd[0], j + dd[1])
-            self.used.add((i + dd[0], j + dd[1]))
-            self.tiles[j + dd[1]][i + dd[0]] = dict(base, link=[-dd[0], -dd[1]])
-
-    def wall(self, k, i, j, *stack):
-        arr = self.hw if k == "h" else self.vw
-        arr[j][i] = list(stack)
-
-    def ring(self, x0, y0, x1, y1, *stack):
-        for i in range(x0, x1):
-            self.wall("h", i, y0, *stack)
-            self.wall("h", i, y1, *stack)
-        for j in range(y0, y1):
-            self.wall("v", x0, j, *stack)
-            self.wall("v", x1, j, *stack)
-
-    def fill(self, x0, y0, x1, y1, tid, face, color):
-        for j in range(y0, y1):
-            for i in range(x0, x1):
-                self.tile(i, j, tid, face, color)
-
-
-def W(shape="intact", pat="blocks", top="socket", color=STONE):
-    return {"shape": shape, "pattern": pat, "top": top, "color": color}
 
 
 def main():
@@ -201,11 +151,7 @@ def main():
     f3.obj(4, 5, "candelabra", PALE, 0, 0)
 
     fl = [f1, f2, f3, f4]
-    out = {"v": 2, "n": 4, "layers": [f.L for f in fl], "tiles": [f.tiles for f in fl], "hw": [f.hw for f in fl], "vw": [f.vw for f in fl]}
-    dst = os.path.join(ROOT, "site", "demos")
-    os.makedirs(dst, exist_ok=True)
-    with open(os.path.join(dst, "castle.json"), "w") as fh:
-        json.dump(out, fh, separators=(",", ":"))
+    save(os.path.join(ROOT, "site", "demos", "castle.json"), fl)
     n = sum(len(c) for f in fl for a in (f.hw, f.vw) for r in a for c in r if c)
     print("walls %d, tiles %d, objects %d, stairs %d" % (n, sum(1 for f in fl for r in f.tiles for c in r if c and "id" in c and "obj" not in c and "link" not in c), sum(1 for f in fl for r in f.tiles for c in r if c and "obj" in c),
                                               sum(1 for f in fl for r in f.tiles for c in r if c and "stair" in c)))
