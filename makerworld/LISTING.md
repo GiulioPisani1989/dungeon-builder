@@ -24,14 +24,11 @@ Place tiles and walls in 3D, choose colours, press **3MF** and open the files in
 
 **Designed to print without supports** – 45° chamfers, walls printed lying flat, 0.2 mm clearance. One colour per plate.
 
-**Files in this upload** (one piece of each; use *Arrange / clone* in the slicer for more)
-1. `01_grid_5x5` – the 3D base grid (white)
-2. `02_grid_2D_5x5` – the thin grid for 2D maps
-3. `03_tiles_x1_each` – 4 double-sided tiles (flagstone/gravel, dirt/planks, grass/tiles, sand/cracked earth)
-4. `04_tile_water_ice_x1` – the water/ice tile
-5. `05_walls_all_shapes` – every wall shape + door leaf and window frames
-6. `06_walls_10_patterns` – the 10 wall patterns
-7. `07_walls_top_variants` – socket / double peg / flat tops
+**Files in this upload**
+- **`Dungeon-Builder_ALL-PARTS.3mf`** – one project with every part, ready for Bambu Studio, **one colour per plate** (6 plates, 29 parts, one piece of each; use *Arrange / clone* for more):
+  plate 1 the 3D base grid (white) · plate 2 the thin 2D grid (white) · plate 3 grey: all wall shapes (intact, round window, square window, door, runes, cage, broken, crenellated), the 10 wall patterns, the socket / double-peg / flat tops, plus the flagstone/gravel and water/ice tiles · plate 4 brown: dirt/planks tile, door leaf and window frames · plate 5 green: grass/tiles tile · plate 6 tan: sand/cracked-earth tile.
+  The colours are only suggestions – recolour any plate in the slicer.
+- **`Dungeon-Builder_ALL-STL.zip`** – the same 29 parts as individual STL files (print orientation), sorted in folders: grids, tiles, walls, doors_and_windows.
 For bigger dungeons use the web tool: it counts everything and exports the plates for you.
 
 **Quick guide for one 5 × 5 room:** 1 base grid · 25 tiles (any mix) · about 20 walls (4 sides of 5, windows and a door as you like).

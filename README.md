@@ -87,7 +87,7 @@ scripts/     build_site.py – generates all pieces and assembles the static sit
 site/        the web tool (index.html, export3mf.js, three.js, 3MF settings for the A1 mini)
 patterns/    the surface patterns as SVG
 docs/        screenshots
-makerworld/  ready-to-print 3MF files (one piece of each) and the MakerWorld listing text
+makerworld/  one 3MF with every part + a zip with all STL files, and the MakerWorld listing text
 ```
 
 ## Status and roadmap
