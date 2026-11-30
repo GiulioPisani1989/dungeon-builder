@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400">
+<rect width="100" height="100" fill="#000000"/>
+<rect x="-2.27" y="1.60" width="24.23" height="23.80" rx="4.58" fill="#c8c8c8"/>
+<ellipse cx="2.57" cy="14.41" rx="2.12" ry="1.28" fill="#a9a9a9"/>
+<ellipse cx="2.13" cy="6.56" rx="1.54" ry="1.23" fill="#a9a9a9"/>
+<rect x="25.16" y="1.60" width="27.91" height="23.80" rx="3.90" fill="#bebebe"/>
+<ellipse cx="33.30" cy="13.20" rx="2.08" ry="1.04" fill="#a0a0a0"/>
+<ellipse cx="30.26" cy="7.43" rx="2.13" ry="1.91" fill="#a0a0a0"/>
+<rect x="56.28" y="1.60" width="20.32" height="23.80" rx="3.66" fill="#eeeeee"/>
+<ellipse cx="64.96" cy="11.35" rx="1.48" ry="1.02" fill="#cfcfcf"/>
+<ellipse cx="72.94" cy="6.54" rx="2.27" ry="1.86" fill="#cfcfcf"/>
+<rect x="79.80" y="1.60" width="19.07" height="23.80" rx="4.18" fill="#cbcbcb"/>
+<ellipse cx="85.68" cy="7.33" rx="1.01" ry="1.56" fill="#adadad"/>
+<ellipse cx="86.41" cy="20.31" rx="1.19" ry="1.82" fill="#adadad"/>
+<rect x="-2.76" y="28.60" width="20.12" height="18.80" rx="4.26" fill="#fbfbfb"/>
+<ellipse cx="3.91" cy="34.64" rx="1.74" ry="1.34" fill="#dddddd"/>
+<ellipse cx="13.35" cy="40.68" rx="2.19" ry="1.21" fill="#dddddd"/>
+<rect x="20.56" y="28.60" width="29.02" height="18.80" rx="3.46" fill="#cacaca"/>
+<ellipse cx="35.33" cy="37.52" rx="1.72" ry="1.38" fill="#ababab"/>
+<ellipse cx="34.95" cy="33.07" rx="2.10" ry="1.00" fill="#ababab"/>
+<rect x="52.78" y="28.60" width="19.95" height="18.80" rx="4.20" fill="#c3c3c3"/>
+<ellipse cx="67.97" cy="33.73" rx="2.28" ry="1.26" fill="#a4a4a4"/>
+<ellipse cx="63.44" cy="41.46" rx="1.66" ry="1.66" fill="#a4a4a4"/>
+<rect x="75.94" y="28.60" width="20.86" height="18.80" rx="5.60" fill="#fafafa"/>
+<ellipse cx="84.08" cy="33.49" rx="1.36" ry="1.95" fill="#dbdbdb"/>
+<ellipse cx="82.07" cy="39.67" rx="1.40" ry="1.39" fill="#dbdbdb"/>
+<rect x="100.00" y="28.60" width="33.50" height="18.80" rx="5.90" fill="#d6d6d6"/>
+<ellipse cx="117.70" cy="36.54" rx="1.46" ry="1.54" fill="#b7b7b7"/>
+<ellipse cx="120.03" cy="40.76" rx="2.10" ry="1.75" fill="#b7b7b7"/>
+<rect x="-9.74" y="50.60" width="20.58" height="25.80" rx="5.72" fill="#f9f9f9"/>
+<ellipse cx="0.17" cy="69.28" rx="1.74" ry="1.48" fill="#dbdbdb"/>
+<ellipse cx="2.38" cy="57.12" rx="1.89" ry="1.51" fill="#dbdbdb"/>
+<rect x="14.04" y="50.60" width="22.83" height="25.80" rx="3.11" fill="#dedede"/>
+<ellipse cx="21.33" cy="55.36" rx="1.61" ry="1.80" fill="#bfbfbf"/>
+<ellipse cx="21.34" cy="72.11" rx="1.82" ry="1.89" fill="#bfbfbf"/>
+<rect x="40.08" y="50.60" width="31.78" height="25.80" rx="4.75" fill="#f4f4f4"/>
+<ellipse cx="49.34" cy="71.80" rx="2.07" ry="1.84" fill="#d6d6d6"/>
+<ellipse cx="58.02" cy="63.92" rx="1.53" ry="1.12" fill="#d6d6d6"/>
+<rect x="75.06" y="50.60" width="29.58" height="25.80" rx="3.95" fill="#dddddd"/>
+<ellipse cx="87.77" cy="59.78" rx="1.12" ry="1.84" fill="#bfbfbf"/>
+<ellipse cx="94.89" cy="65.82" rx="2.17" ry="1.15" fill="#bfbfbf"/>
+<rect x="-1.59" y="79.60" width="32.96" height="18.80" rx="5.32" fill="#e4e4e4"/>
+<ellipse cx="8.25" cy="82.95" rx="2.01" ry="1.90" fill="#c5c5c5"/>
+<ellipse cx="22.44" cy="87.97" rx="1.89" ry="1.99" fill="#c5c5c5"/>
+<rect x="34.58" y="79.60" width="22.25" height="18.80" rx="5.64" fill="#e8e8e8"/>
+<ellipse cx="40.91" cy="84.72" rx="1.07" ry="1.14" fill="#cacaca"/>
+<ellipse cx="39.59" cy="84.74" rx="1.71" ry="1.10" fill="#cacaca"/>
+<rect x="60.03" y="79.60" width="30.64" height="18.80" rx="4.54" fill="#c0c0c0"/>
+<ellipse cx="77.27" cy="90.14" rx="2.38" ry="1.06" fill="#a1a1a1"/>
+<ellipse cx="75.29" cy="93.73" rx="1.50" ry="1.12" fill="#a1a1a1"/>
+<rect x="93.87" y="79.60" width="22.98" height="18.80" rx="3.27" fill="#bfbfbf"/>
+<ellipse cx="98.16" cy="83.86" rx="2.02" ry="1.90" fill="#a0a0a0"/>
+<ellipse cx="97.54" cy="94.27" rx="2.01" ry="1.19" fill="#a0a0a0"/>
+</svg>

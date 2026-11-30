@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400">
+<rect width="100" height="100" fill="#000000"/>
+<rect x="-6.39" y="1.80" width="35.15" height="32.40" rx="2.20" fill="#d9d9d9"/>
+<ellipse cx="12.02" cy="16.97" rx="1.31" ry="1.45" fill="#b2b2b2"/>
+<rect x="32.35" y="1.80" width="42.41" height="32.40" rx="2.20" fill="#d8d8d8"/>
+<ellipse cx="62.93" cy="11.98" rx="1.37" ry="1.56" fill="#b2b2b2"/>
+<rect x="78.37" y="1.80" width="34.90" height="32.40" rx="2.20" fill="#e8e8e8"/>
+<ellipse cx="104.33" cy="19.67" rx="2.81" ry="1.87" fill="#c2c2c2"/>
+<rect x="-15.65" y="37.80" width="36.27" height="26.40" rx="2.20" fill="#f7f7f7"/>
+<ellipse cx="5.75" cy="48.77" rx="1.23" ry="1.88" fill="#d1d1d1"/>
+<rect x="24.22" y="37.80" width="31.50" height="26.40" rx="2.20" fill="#d0d0d0"/>
+<ellipse cx="31.56" cy="48.07" rx="2.10" ry="1.80" fill="#aaaaaa"/>
+<rect x="59.32" y="37.80" width="41.21" height="26.40" rx="2.20" fill="#d5d5d5"/>
+<ellipse cx="71.20" cy="52.91" rx="2.39" ry="1.29" fill="#aeaeae"/>
+<rect x="-8.13" y="67.80" width="45.94" height="30.40" rx="2.20" fill="#dfdfdf"/>
+<ellipse cx="26.18" cy="77.70" rx="2.33" ry="1.59" fill="#b9b9b9"/>
+<rect x="41.41" y="67.80" width="37.80" height="30.40" rx="2.20" fill="#d0d0d0"/>
+<ellipse cx="50.37" cy="78.10" rx="2.67" ry="1.81" fill="#a9a9a9"/>
+<rect x="82.81" y="67.80" width="38.49" height="30.40" rx="2.20" fill="#cecece"/>
+<ellipse cx="103.59" cy="84.03" rx="2.70" ry="1.78" fill="#a8a8a8"/>
+<polyline points="52.00,30.00 53.29,31.20 53.82,33.22 53.23,35.64 51.36,37.88 48.31,39.35 44.45,39.50 40.37,37.97 36.81,34.69 34.50,29.87 34.08,24.04 35.95,17.96 40.19,12.57 46.52,8.78 54.29,7.40" fill="none" stroke="#000000" stroke-width="3.00" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.00,31.73 47.32,32.25 45.30,31.70 43.50,29.98 42.49,27.24 42.75,23.86 44.55,20.44 47.91,17.68 52.53,16.23 57.86,16.64 63.12,19.19 67.45,23.85 70.00,30.22 70.11,37.60 67.42,45.01" fill="none" stroke="#000000" stroke-width="3.00" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.00,28.27 49.40,26.55 50.88,25.08 53.27,24.38 56.15,24.88 58.94,26.79 61.00,30.06 61.72,34.35 60.66,39.08 57.64,43.49 52.80,46.77 46.60,48.18 39.81,47.21 33.36,43.62 28.29,37.58" fill="none" stroke="#000000" stroke-width="3.00" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="50.00" cy="30.00" rx="2.40" ry="2.40" fill="#000000"/>
+<polyline points="50.00,52.00 50.00,94.00" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50.00,56.00 40.00,57.50" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50.00,61.00 60.00,62.50" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.00,69.00 59.00,63.00" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50.00,73.00 40.00,74.50" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50.00,78.00 60.00,79.50" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.00,87.00 59.00,81.00" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="50.00,89.00 40.00,90.50" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="8.00,62.00 20.00,72.00 8.00,82.00 20.00,92.00" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="20.00,62.00 8.00,72.00 20.00,82.00 8.00,92.00" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,62.00 92.00,72.00 80.00,82.00 92.00,92.00" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="92.00,62.00 80.00,72.00 92.00,82.00 80.00,92.00" fill="none" stroke="#000000" stroke-width="2.60" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
