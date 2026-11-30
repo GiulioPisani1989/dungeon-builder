@@ -20,7 +20,7 @@ A "Lego-like" dungeon system built around a **base grid** that every other piece
 | **Tiles (25.0 mm)** | Loose, double-sided floor tiles that sit in standard **25.4 mm (1 inch)** cells. 5 tiles × 2 faces = 10 terrains: Flagstone / Gravel, Dirt / Planks, Grass / Tiles, Sand / Cracked earth, Water / Ice. Pick any colour per tile. Flip them over to change terrain. |
 | **Walls** | One wall per cell edge, 25.4 mm tall, with pegs underneath that lock into the grid. The top can be a **socket** (another wall or a whole new floor plugs on top, so the dungeon extends upwards), **double pegs**, or **flat** (truncated). Shapes: intact, round window, square window, door, runes, cage, broken, crenellated. 10 stone/brick/wood patterns. |
 | **Doors & window frames** | Separate parts that snap into holes in the wall (the door leaf really swings; the window frames are cross-barred inserts). |
-| **2D mode** | Only want a flat battle map? Switch it on: a much thinner and lighter grid (1.6 mm, ~70 % less plastic than the wall grid) with the same tiles and joints, no walls. |
+| **2D mode** | Only want a flat battle map? Switch it on: a much thinner and lighter grid (0.85 mm, ~80 % less plastic than the wall grid) with the same tiles (they drop in from the top) and joints, no walls. |
 
 Everything is designed to print **without supports**: 45° chamfers instead of overhangs, walls laid flat, pegs sized with 0.2 mm
 clearance per side.

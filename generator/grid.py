@@ -86,7 +86,7 @@ def _joint(frame, depth_sign, c, k=1):
     return [(bx + n[0] * depth_sign * x + t[0] * y, by + n[1] * depth_sign * x + t[1] * y) for x, y in loc]
 
 
-def build(n=5, walls=True):
+def build(n=5, walls=True, bottom_cone=True):
     """n x n cells (the real plate is 5; smaller ones are for fit tests). walls=False: no wall grooves / biscuit slots."""
     global N, W
     N, W = n, n * P
@@ -108,9 +108,12 @@ def build(n=5, walls=True):
             y0 = j * P + R / 2
             cut.append(frustum((H - CH, H), OT, O, x0, y0))                 # top chamfer (widens upwards)
             cut.append(frustum((H, H + 1), O, O, x0, y0))
-            cut.append(frustum((CH - 0.01, H - CH + 0.01), OT, OT, x0, y0))  # throat
-            cut.append(frustum((0, CH), O, OT, x0, y0))                     # bottom chamfer
-            cut.append(frustum((-1, 0), O, O, x0, y0))
+            if bottom_cone:
+                cut.append(frustum((CH - 0.01, H - CH + 0.01), OT, OT, x0, y0))  # throat
+                cut.append(frustum((0, CH), O, OT, x0, y0))                     # bottom chamfer
+                cut.append(frustum((-1, 0), O, O, x0, y0))
+            else:                                                               # 2D plate: tiles only enter from the top, straight throat down to the bed
+                cut.append(frustum((-1, H - CH + 0.01), OT, OT, x0, y0))
     # biscuit slots: one long rounded slot (through) in the middle of every INNER rib segment
     def slot(cx, cy, along_x, w=SLOT_W, ln=SLOT_L):
         r, L = w / 2, ln - w
@@ -171,19 +174,19 @@ def write_stl(m, path):
 
 
 # ---- 2D version: no walls, so no grooves/slots, narrow ribs and a thin plate (much less material) ---------------
-FLAT_R, FLAT_H = 4.0, 1.6
-FLAT_TAB = 0.9      # 2D joints: tabs stick out only 0.9 mm, the notches leave 2.0 - 0.9 = 1.1 mm of rib (sturdier edge)
+FLAT_R, FLAT_H = 5.0, 0.85     # 2D plate: first layer 0.25 + 3 x 0.2 = 0.85 mm (nothing goes under it)
+FLAT_TAB = 0.8      # 2D joints: tabs stick out only 0.8 mm; the notches keep 2.5 - 0.8 = 1.7 mm of rib
 FLAT_P = 25.4 + FLAT_R
 
 
 def build_flat(n=5):
-    """Grid for tile-only (2D) dungeons: same tile seat and joints, rib 4.0 mm, plate 1.6 mm, nothing for walls."""
+    """Grid for tile-only (2D) dungeons: same tile seat and joints, rib 5.0 mm, plate 0.85 mm, nothing for walls."""
     global P, R, H, O, TAB_D, W, N
     old = (P, R, H, O, TAB_D, W, N)
     try:
         P, R, H, TAB_D = FLAT_P, FLAT_R, FLAT_H, FLAT_TAB
         O = P - R
-        return build(n, walls=False)
+        return build(n, walls=False, bottom_cone=False)
     finally:
         P, R, H, O, TAB_D, W, N = old
 

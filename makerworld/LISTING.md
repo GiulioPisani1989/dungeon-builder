@@ -20,7 +20,7 @@ Place tiles and walls in 3D, choose colours, press **3MF** and open the files in
 - **Tiles** – loose, **double-sided** floor tiles (5 tiles × 2 faces = 10 terrains): Flagstone / Gravel, Dirt / Planks, Grass / Tiles, Sand / Cracked earth, Water / Ice. Drop them in from the top or the bottom, flip them to change terrain, print them in any colour.
 - **Walls** – 25.4 mm tall, stackable. Pegs underneath lock into the grid; the top is a **socket** (extendable: another wall or a whole new floor on top), **double pegs**, or **flat**. Shapes: intact, round window, square window, hinged door, runes, cage, broken, crenellated. 10 stone / brick / wood patterns.
 - **Doors and window frames** – separate inserts that snap into the wall (the door leaf really opens).
-- **2D grid** – a thin (1.6 mm), light grid for flat battle maps: same tiles and joints, no walls, much less plastic.
+- **2D grid** – a very thin (0.85 mm), light grid for flat battle maps: same tiles and joints, no walls, much less plastic.
 
 **Designed to print without supports** – 45° chamfers, walls printed lying flat, 0.2 mm clearance. One colour per plate.
 
