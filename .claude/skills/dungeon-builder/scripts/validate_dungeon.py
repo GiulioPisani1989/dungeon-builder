@@ -1,6 +1,6 @@
 """Check a dungeon JSON (Save .json of the tool, or dungeon_lib.save) against the rules of the system.
 
-    python scripts/validate_dungeon.py my-dungeon.json
+    python validate_dungeon.py my-dungeon.json
 
 Errors (the tool would refuse or the print would not work) -> exit code 1. Warnings are design hints.
 """

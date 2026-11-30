@@ -1,5 +1,5 @@
-"""Writes site/demos/castle.json: the 4-floor demo (lake, lawn, path, a two-wall high castle with a great hall,
-rooms above, curtain wall + tower, battlements).   python scripts/make_demo.py
+"""Worked example (also writes site/demos/castle.json in the repo): the 4-floor demo (lake, lawn, path, a two-wall high castle with a great hall,
+rooms above, curtain wall + tower, battlements).   python example_castle.py [output.json]      (default: castle.json next to the current directory)
 
 Same format as the "Save .json" button of the tool. Coordinates are cells: x to the right, y up (away from the front).
 """
@@ -10,7 +10,6 @@ import math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dungeon_lib import *  # noqa: E402,F401,F403
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 
 def main():
@@ -151,7 +150,7 @@ def main():
     f3.obj(4, 5, "candelabra", PALE, 0, 0)
 
     fl = [f1, f2, f3, f4]
-    save(os.path.join(ROOT, "site", "demos", "castle.json"), fl)
+    save(sys.argv[1] if len(sys.argv) > 1 else "castle.json", fl)
     n = sum(len(c) for f in fl for a in (f.hw, f.vw) for r in a for c in r if c)
     print("walls %d, tiles %d, objects %d, stairs %d" % (n, sum(1 for f in fl for r in f.tiles for c in r if c and "id" in c and "obj" not in c and "link" not in c), sum(1 for f in fl for r in f.tiles for c in r if c and "obj" in c),
                                               sum(1 for f in fl for r in f.tiles for c in r if c and "stair" in c)))

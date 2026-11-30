@@ -5,9 +5,13 @@ description: Design a printable modular D&D dungeon from a plain-language descri
 
 # Dungeon Builder skill
 
+> **Where the scripts are:** `scripts/` next to this SKILL.md (`dungeon_lib.py`, `validate_dungeon.py`, `preview_dungeon.py`,
+> `example_castle.py`). Below, `$SKILL` means this skill's folder (e.g. `.claude/skills/dungeon-builder` in a project, or
+> `~/.claude/skills/dungeon-builder` when installed for the user). Nothing else from the repository is needed.
+
 You turn a description like *"a two-floor tavern with a cellar bar, three bedrooms upstairs, a garden with a well"* into a
 dungeon file for this repository's web tool. You do not need a browser or a printer: you write a small Python script
-with `scripts/dungeon_lib.py`, check it with `scripts/validate_dungeon.py`, and hand the user a `.json` file.
+with `$SKILL/scripts/dungeon_lib.py`, check it with `$SKILL/scripts/validate_dungeon.py`, and hand the user a `.json` file.
 
 ## Workflow
 
@@ -16,18 +20,19 @@ with `scripts/dungeon_lib.py`, check it with `scripts/validate_dungeon.py`, and 
    ask only when the answer changes the whole layout.
 2. **Sketch on a cell grid first** (write the room rectangles and floor plan as comments in the script). One cell = 25.4 mm
    (1 inch, a standard miniature base). One grid = 5 x 5 cells = 167 mm plate; grids snap together side by side (max 4 x 4 per floor).
-3. **Write a script** `my_dungeon.py` that imports `scripts/dungeon_lib.py` (`from dungeon_lib import *`, run it from the repo root with
-   `python scripts/...` or put it next to the library) and ends with `save("my-dungeon.json", [floor1, floor2, ...])`.
-   `scripts/make_demo.py` is a complete worked example (4 floors, 296 walls, 60 props, 2 stairs): copy its style.
-4. **Validate:** `python scripts/validate_dungeon.py my-dungeon.json`. Fix every `ERROR`; read every `warning` (they usually mean a
+3. **Write a script** `my_dungeon.py` (in the user's project, not inside the skill) that starts with
+   `import sys; sys.path.insert(0, r"$SKILL/scripts")` and `from dungeon_lib import *`, and ends with
+   `save("my-dungeon.json", [floor1, floor2, ...])`. `$SKILL/scripts/example_castle.py` is a complete worked example
+   (4 floors, 296 walls, 60 props, 2 stairs): copy its style.
+4. **Validate:** `python $SKILL/scripts/validate_dungeon.py my-dungeon.json`. Fix every `ERROR`; read every `warning` (they usually mean a
    stair that does not meet the floor above). Repeat until `OK`.
 5. **Preview, no "Load .json" needed:**
-   * `python scripts/preview_dungeon.py my-dungeon.json --png preview.png` renders a screenshot headlessly (needs
-     `pip install playwright pillow && playwright install chromium` once; the first run also builds `dist/`, ~40 s). **Look at the PNG
+   * `python $SKILL/scripts/preview_dungeon.py my-dungeon.json --png preview.png` renders a screenshot headlessly with the ONLINE tool (needs
+     `pip install playwright pillow && playwright install chromium` once; inside the dungeon-builder repo it builds and uses a local copy instead). **Look at the PNG
      yourself** (Read the image) and fix what you see: missing walls, a stair that does not reach the floor above, props in the wrong room.
      `--gif out.gif` makes a turntable.
-   * For the user: `python scripts/preview_dungeon.py my-dungeon.json` opens their browser on the dungeon, slowly turning;
-     `--online` opens the web tool with the dungeon already inside the link (no install, no build); `--link` just prints that link.
+   * For the user: `python $SKILL/scripts/preview_dungeon.py my-dungeon.json` opens their browser on the dungeon with the web tool
+     (the dungeon is inside the link: no install, no Load button); `--link` just prints that link.
 6. **Deliver:** give the user the `.json`, the preview image/link, and a short summary (floors, walls, tiles, objects; the tool's
    *Parts list* button gives the exact print numbers). They can edit it in the tool (drop the .json on the page or **Load .json**) and
    press **3MF** for the print files.
@@ -87,6 +92,8 @@ otherwise). Put it in a room with free space; leave the cell above empty. Stairs
 ## Example (a small two-floor house)
 
 ```python
+import sys
+sys.path.insert(0, r"$SKILL/scripts")      # replace $SKILL with the real folder
 from dungeon_lib import *
 
 g = Floor(1, 1)                                   # 5 x 5 cells
@@ -106,7 +113,7 @@ up.ring(0, 0, 5, 5, W("intact", "timber", "flat", WOOD))
 save("my-dungeon.json", [g, up])
 ```
 
-Then `python scripts/validate_dungeon.py my-dungeon.json`.
+Then `python $SKILL/scripts/validate_dungeon.py my-dungeon.json`.
 
 ## Editing an existing dungeon
 

@@ -66,9 +66,18 @@ clearance per side.
 The repo contains a Claude Code skill, [`.claude/skills/dungeon-builder/SKILL.md`](.claude/skills/dungeon-builder/SKILL.md). Open the
 repository folder in [Claude Code](https://claude.com/claude-code) and describe the dungeon you want, for example
 *"a ruined castle with a lake, a two-wall high keep with a great hall, bedrooms upstairs, a spiral stair and a tower with battlements"*.
-Claude writes a small script with `scripts/dungeon_lib.py`, checks it with `scripts/validate_dungeon.py` (stacking, stairs, 2-tile
-props...) and gives you a `my-dungeon.json`. Claude can also show it to you straight away: `python scripts/preview_dungeon.py my-dungeon.json` opens your browser on it, `--online` opens this web tool with the dungeon inside the link, `--png` / `--gif` render an image headlessly. You can also drop the .json file on the page, or open `...?load=file.json` / `...#d=<gzip+base64url>` links. Then tweak it and press **3MF**.
-`scripts/make_demo.py` (the demo castle) is the worked example.
+Claude writes a small script with the skill's `dungeon_lib.py`, checks it with `validate_dungeon.py` (stacking, stairs, 2-tile
+props...) and gives you a `my-dungeon.json`. Claude can also show it to you straight away: `python .claude/skills/dungeon-builder/scripts/preview_dungeon.py my-dungeon.json` opens your browser on it, `--online` opens this web tool with the dungeon inside the link, `--png` / `--gif` render an image headlessly. You can also drop the .json file on the page, or open `...?load=file.json` / `...#d=<gzip+base64url>` links. Then tweak it and press **3MF**.
+`example_castle.py` (the demo castle) is the worked example.
+
+**Already have a project?** The skill is self-contained: copy just that folder into your project (`<your-repo>/.claude/skills/dungeon-builder`) or into `~/.claude/skills/` (available everywhere). No need to clone or build the rest:
+
+```bash
+git clone --depth 1 https://github.com/GiulioPisani1989/dungeon-builder.git /tmp/dungeon-builder
+cp -r /tmp/dungeon-builder/.claude/skills/dungeon-builder <your-repo>/.claude/skills/        # or ~/.claude/skills/
+```
+
+Then ask Claude in that project for a dungeon. Optional, for screenshots: `pip install playwright pillow && playwright install chromium`.
 
 ## Run it yourself
 
@@ -101,8 +110,8 @@ Run `python scripts/build_site.py` again and the tool picks up the new parts.
 ```
 generator/   Python (manifold3d) generators: grid.py, tiles.py, walls.py, stairs.py, objects.py
 objects/     the low-poly prop STL files (furniture, columns, trees...) used by objects.py
-scripts/     build_site.py – generates all pieces and assembles the static site; dungeon_lib.py, validate_dungeon.py, make_demo.py – describe / check dungeons in code
-.claude/     the Claude Code skill (dungeon-builder)
+scripts/     build_site.py – generates all pieces and assembles the static site
+.claude/     the Claude Code skill (dungeon-builder) with its own scripts: dungeon_lib.py, validate_dungeon.py, preview_dungeon.py, example_castle.py
 site/        the web tool (index.html, export3mf.js, three.js, 3MF settings for the A1 mini)
 patterns/    the surface patterns as SVG
 docs/        screenshots

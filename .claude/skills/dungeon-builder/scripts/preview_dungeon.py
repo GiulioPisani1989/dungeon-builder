@@ -1,12 +1,13 @@
 """Preview a dungeon JSON in the web tool, without pressing "Load .json".
 
-    python scripts/preview_dungeon.py my-dungeon.json                   # opens your browser on the dungeon (slowly turning)
-    python scripts/preview_dungeon.py my-dungeon.json --png out.png     # headless screenshot (needs playwright, see below)
-    python scripts/preview_dungeon.py my-dungeon.json --gif out.gif     # headless turntable GIF
-    python scripts/preview_dungeon.py my-dungeon.json --online          # opens the ONLINE tool with the dungeon inside the link (no build)
-    python scripts/preview_dungeon.py my-dungeon.json --link            # only prints that link (a castle with 300 walls is ~2000 characters)
+    python preview_dungeon.py my-dungeon.json                   # opens your browser on the dungeon (slowly turning)
+    python preview_dungeon.py my-dungeon.json --png out.png     # headless screenshot (needs playwright, see below)
+    python preview_dungeon.py my-dungeon.json --gif out.gif     # headless turntable GIF
+    python preview_dungeon.py my-dungeon.json --online          # opens the ONLINE tool with the dungeon inside the link (no build)
+    python preview_dungeon.py my-dungeon.json --link            # only prints that link (a castle with 300 walls is ~2000 characters)
 
-It serves dist/ (built on the first run with scripts/build_site.py, ~40 s) plus your JSON on a local port, and opens
+Inside the dungeon-builder repository it serves dist/ (built on the first run with scripts/build_site.py, ~40 s) plus your JSON on a
+local port. Anywhere else (the skill copied into another project) it uses the ONLINE tool: no build, no repo needed. Local mode opens
 http://127.0.0.1:PORT/?load=__dungeon.json&spin=1 . For --png / --gif:  pip install playwright pillow && playwright install chromium
 """
 import argparse
@@ -20,8 +21,21 @@ import sys
 import threading
 import webbrowser
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-DIST = os.path.join(ROOT, "dist")
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def find_repo():
+    """the dungeon-builder repository (with scripts/build_site.py) above this file, or None when the skill was copied elsewhere"""
+    d = HERE
+    for _ in range(6):
+        if os.path.isfile(os.path.join(d, "scripts", "build_site.py")) and os.path.isdir(os.path.join(d, "generator")):
+            return d
+        d = os.path.dirname(d)
+    return None
+
+
+ROOT = find_repo()
+DIST = os.path.join(ROOT, "dist") if ROOT else None
 ONLINE = "https://giuliopisani1989.github.io/dungeon-builder/"
 
 
@@ -71,7 +85,7 @@ ORBIT_JS = """(a) => {
 }"""
 
 
-def capture(base, png, gif, size, frames):
+def capture(base, png, gif, size, frames, url=None):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -82,9 +96,9 @@ def capture(base, png, gif, size, frames):
         pg = br.new_page(viewport={"width": w, "height": h})
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "?load=__dungeon.json&clean=1")
+        pg.goto(url or (base + "?load=__dungeon.json&clean=1"))
         pg.wait_for_function("window.__b7 && document.getElementById('load').style.display === 'none'", timeout=180000)
-        pg.wait_for_timeout(1500)                               # camera fly-in + a last repaint
+        pg.wait_for_timeout(4000 if url else 1500)                               # camera fly-in + a last repaint
         if png:
             pg.screenshot(path=png, timeout=300000)
             print("wrote", png)
@@ -124,10 +138,19 @@ def main():
                 sys.exit("the link is too long for a browser: use the local preview or drop the .json on the page")
             webbrowser.open(url)
         return
+    size = tuple(int(v) for v in a.size.split("x"))
+    if ROOT is None:                                            # portable skill: online tool
+        url = online_link(path)
+        if a.png or a.gif:
+            capture(None, a.png, a.gif, size, a.frames, url=url.replace(ONLINE, ONLINE + "?clean=1", 1))
+        else:
+            print(url)
+            webbrowser.open(url)
+        return
     ensure_dist()
     srv, base = serve(path)
     if a.png or a.gif:
-        capture(base, a.png, a.gif, tuple(int(v) for v in a.size.split("x")), a.frames)
+        capture(base, a.png, a.gif, size, a.frames)
         return
     url = base + "?load=__dungeon.json&spin=1"
     print("preview:", url, "\n(Ctrl+C to stop)")
