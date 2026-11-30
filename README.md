@@ -38,11 +38,10 @@ clearance per side.
 ### What you need to print
 
 - A **Bambu Lab A1 mini** (180 × 180 mm bed). The files are made for it; the plate size (167 mm) is the reason the grid is 5 × 5.
-- **PLA**, 0.4 mm nozzle, 0.2 mm layers. Textured PEI plate recommended (it is what the exported project selects).
+- **PLA**, 0.4 mm nozzle, 0.2 mm layers. Textured PEI plate recommended (what the exported project selects).
 - Filament colours as you like; the export uses up to 4 per file (AMS slots) and **never mixes colours on one plate**.
   If you pick more than 4 colours you get several files.
-- **Z offset:** the exported 3MF writes `G29.1 Z{0.02}` into the start G-code and a 0.25 mm first layer so the nozzle does not get too
-  close to the bed during the calibration move. If you print the STLs with your own profile, check your first layer height.
+- **Settings:** the exported 3MF uses the **stock Bambu Studio A1 mini profile** (0.20mm Standard, Generic PLA, Textured PEI, no supports): no custom Z offset, first-layer speed or flow tweaks. If your nozzle is too close to the bed on the first layer, adjust the Z offset / first layer in your own printer calibration.
 - Calibrated printer: the joints use **0.3 mm total** (0.15 mm per side) and the tiles **0.2 mm per side**. If your parts are too tight or
   too loose, change `JOINT_CLR` / `CLEAR` in `generator/grid.py` and rebuild.
 

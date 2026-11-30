@@ -36,8 +36,7 @@ For bigger dungeons use the web tool: it counts everything and exports the plate
 
 **Quick guide for one 5 × 5 room:** 1 base grid · 25 tiles (any mix) · about 20 walls (4 sides of 5, windows and a door as you like).
 
-**Print settings** (the included 3MF already has them): PLA · 0.4 mm nozzle · 0.20 mm layer · Textured PEI plate · first layer 0.25 mm · **no supports**.
-The 3MF carries a **Z offset of +0.02 mm** (`G29.1 Z{0.02}`) in the start G-code so the nozzle does not get too close to the bed during calibration – check it matches your printer.
+**Print settings** (the included 3MF uses the stock Bambu Studio A1 mini profile): PLA · 0.4 mm nozzle · 0.20 mm layer · Textured PEI plate · **no supports**. No custom Z offset or first-layer tweaks are embedded – if your nozzle is too close on the first layer, adjust the Z offset in your own calibration.
 
 **Assembly**
 1. Press the grids together side by side. 2. Drop in the tiles. 3. Stand the walls on the ribs (tongue in the groove, pegs through the slots). 4. Stack walls or add a grid on top for the next floor. 5. Doors and window frames: lift the insert ~0.7 mm so the pins enter the holes, then drop it.

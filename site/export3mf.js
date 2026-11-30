@@ -5,8 +5,8 @@
  * - every distinct piece is loaded from meshes/*.stl.gz, laid flat in its print pose and welded into an indexed mesh
  * - ONE COLOUR PER PLATE: items are grouped by filament slot and each group is packed on its own plates
  * - at most 4 colours per file (the AMS holds 4 spools): more colours -> more files
- * - the project settings (bambu_a1mini_settings.json) carry the first-layer settings and the Z offset
- *   (G29.1 Z{0.02}) that keep the nozzle off the bed during the calibration move
+ * - the project settings (bambu_a1mini_settings.json) are the stock Bambu Studio A1 mini profile (no custom Z offset or
+ *   first-layer tweaks, no supports)
  */
 (function (global) {
   "use strict";
