@@ -24,7 +24,8 @@ A "Lego-like" dungeon system built around a **base grid** that every other piece
 | **Tiles (25.0 mm)** | Loose, double-sided floor tiles that sit in standard **25.4 mm (1 inch)** cells. 5 tiles × 2 faces = 10 terrains: Flagstone / Gravel, Dirt / Planks, Grass / Tiles, Sand / Cracked earth, Water / Ice. Pick any colour per tile. Flip them over to change terrain. |
 | **Walls** | One wall per cell edge, 25.4 mm tall, with pegs underneath that lock into the grid. The top can be a **socket** (another wall or a whole new floor plugs on top, so the dungeon extends upwards), **double pegs**, or **flat** (truncated). Shapes: intact, round window, square window, door, runes, cage, broken, crenellated. 10 stone/brick/wood patterns. |
 | **Doors & window frames** | Separate parts that snap into holes in the wall (the door leaf really swings; the window frames are cross-barred inserts). |
-| **Spiral stairs** | A one-cell staircase (1 or 2 walls high) that drops into a cell like a tile and rises through the empty cell of the next floor's grid. Solid steps, prints upright without supports. |
+| **Spiral stairs** | A one-cell staircase (1, 2 or 3 walls high) that drops into a cell like a tile and rises through the empty cell of the next floor's grid. Solid steps, prints upright without supports. |
+| **Objects** | Columns (round / square, 1-3 walls high: the top ends at the wall layer so a column carries the next floor), furniture (bed, bathtub, cart, table, chair, chest, barrel, wardrobe, wash basin, toilet, safe), decoration (altar, candelabra, fire pit, explosives) and trees. Each one is built **on the tile you have selected** (same face, same colour) and printed **fused with it**. Bed, bathtub and cart need two neighbouring tiles: they are printed as one piece, joined by a small bridge over the grid rib. Props larger than a tile are scaled down to fit (23.4 mm). |
 | **2D mode** | Only want a flat battle map? Switch it on: a much thinner and lighter grid (0.85 mm, ~80 % less plastic than the wall grid) with the same tiles (they drop in from the top) and joints, no walls. |
 
 Everything is designed to print **without supports**: 45° chamfers instead of overhangs, walls laid flat, pegs sized with 0.2 mm
@@ -38,7 +39,7 @@ clearance per side.
    then click cells.
 3. Choose the **Wall** tool: pick shape, top connection, pattern and colour, then click the edge you want. Use **Erase** to remove. **Save / Load .json** keeps your dungeon.
 4. Walls **stack**: click a wall that has a *socket* top again and the new wall is added on top (up to 4 high, whatever its own top is); Erase removes the top one. A floor is as high as its tallest stack. Each floor can have its own position (in grids), so an upper floor can cover just part of the one below; tick *hide the floors above* to work on a lower floor.
-5. Stairs: choose **Stairs** (1 or 2 walls high), click a cell; leave the same cell empty on the floor above.
+5. **Object** tool: pick the tile (face + colour) first, then an object, set its height in walls (stairs and columns) and *Rotate*, and click a cell. Stairs: leave the same cell empty on the floor above. Erase removes an object together with its tile(s).
 6. Orbit with the middle mouse button (you can also look from below), pan with the right button, zoom with the wheel, or use the view cube.
 7. **Parts list** shows exactly what you need to print. **3MF** builds the files: open them in **Bambu Studio** and print.
 
@@ -89,7 +90,8 @@ Run `python scripts/build_site.py` again and the tool picks up the new parts.
 ## Repository layout
 
 ```
-generator/   Python (manifold3d) generators: grid.py, tiles.py, walls.py
+generator/   Python (manifold3d) generators: grid.py, tiles.py, walls.py, stairs.py, objects.py
+objects/     the low-poly prop STL files (furniture, columns, trees...) used by objects.py
 scripts/     build_site.py – generates all pieces and assembles the static site
 site/        the web tool (index.html, export3mf.js, three.js, 3MF settings for the A1 mini)
 patterns/    the surface patterns as SVG

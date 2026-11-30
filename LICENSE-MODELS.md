@@ -1,6 +1,6 @@
 # License of the models and patterns
 
-The 3D models, the 3MF/STL files generated from them and the surface patterns (the SVG files in `patterns/` and the
+The 3D models (including the prop STL files in `objects/`), the 3MF/STL files generated from them and the surface patterns (the SVG files in `patterns/` and the
 relief textures on tiles and walls) are licensed under
 
 **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**

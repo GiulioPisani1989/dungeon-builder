@@ -112,6 +112,12 @@
     if (spec.grids2d) out.push({ key: "grid2d", mesh: "grid2d", flat: false, n: spec.grids2d, color: "#FFFFFF", name: "grid2d_5x5" });
     (spec.tiles || []).forEach(t => out.push({ key: "tile" + t.id + t.color, mesh: "tile_" + t.id, flat: false, n: t.n, color: t.color || TILE_HEX[t.id], name: "tile_" + t.id }));
     (spec.stairs || []).forEach(t => out.push({ key: "stair" + t.levels + t.color, mesh: "stair_" + t.levels, flat: false, n: t.n, color: t.color, name: "spiral_stair_" + t.levels + "wall" }));
+    (spec.objects || []).forEach(o => {
+      const nm = "obj_" + o.obj + (o.h ? "_" + o.h : "");
+      out.push({ key: "o" + [o.obj, o.rot, o.h, o.id, o.face, o.color].join("|"), mesh: "compose|" + [o.id, o.face, nm, o.rot, o.span, spec.pitch || 32.4].join("|"),
+        compose: { tile: o.id, face: o.face, obj: nm, rot: o.rot, span: o.span, pitch: spec.pitch || 32.4 }, flat: false, n: o.n, color: o.color,
+        name: "tile" + o.id + "_" + o.obj + (o.h ? "_" + o.h + "wall" : "") + (o.span === 2 ? "_x2" : "") });
+    });
     const leafc = spec.leafColor || "#6b4a2f";
     let leaves = 0; const frames = { round: 0, square: 0 };
     (spec.walls || []).forEach(w => {
@@ -126,6 +132,42 @@
     if (leaves) out.push({ key: "leaf", mesh: "leaf", flat: true, n: leaves, color: leafc, name: "door_leaf" });
     ["round", "square"].forEach(k => { if (frames[k]) out.push({ key: "frame" + k, mesh: "frame_" + k, flat: true, n: frames[k], color: leafc, name: "window_frame_" + k }); });
     return out;
+  }
+
+  /* ---------- a prop fused with its tile(s): the shells overlap, the slicer joins them into one solid ---------- */
+  const T = 25, TH = 2.4, EMBED = 1.4, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  function boxSoup(x0, y0, z0, x1, y1, z1) {
+    const q = [[x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1], [x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0],
+      [x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1], [x1, y1, z0, x0, y1, z0, x0, y1, z1, x1, y1, z1],
+      [x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1], [x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1]], o = [];
+    q.forEach(a => { o.push(...a.slice(0, 9), ...a.slice(0, 3), ...a.slice(6, 12)); });
+    return Float32Array.from(o);
+  }
+  function composeSoup(c, tile, obj) {
+    const dd = DIRS[(c.rot / 90) | 0], parts = [], P = c.pitch;
+    const putTile = (ox, oy) => {
+      const a = new Float32Array(tile.length);
+      for (let i = 0; i < tile.length; i += 3) {
+        a[i] = (c.face ? T - tile[i] : tile[i]) + ox; a[i + 1] = tile[i + 1] + oy; a[i + 2] = c.face ? TH - tile[i + 2] : tile[i + 2];
+      }
+      parts.push(a);
+    };
+    putTile(0, 0);
+    let cx = T / 2, cy = T / 2;
+    if (c.span === 2) {
+      putTile(dd[0] * P, dd[1] * P);
+      cx += dd[0] * P / 2; cy += dd[1] * P / 2;
+      const m = 0.5;                                                       // bridge over the rib: overlaps m into both tiles
+      const rng = d => d > 0 ? [T - m, P + m] : d < 0 ? [T - P - m, m] : [T / 2 - 11, T / 2 + 11];
+      const [X0, X1] = rng(dd[0]), [Y0, Y1] = rng(dd[1]);
+      parts.push(boxSoup(X0, Y0, 1.0, X1, Y1, 2.1));
+    }
+    const co = Math.cos(c.rot * Math.PI / 180), si = Math.sin(c.rot * Math.PI / 180), b = new Float32Array(obj.length);
+    for (let i = 0; i < obj.length; i += 3) { b[i] = obj[i] * co - obj[i + 1] * si + cx; b[i + 1] = obj[i] * si + obj[i + 1] * co + cy; b[i + 2] = obj[i + 2] + EMBED; }
+    parts.push(b);
+    let n = 0; parts.forEach(p => { n += p.length; });
+    const all = new Float32Array(n); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; });
+    return all;
   }
 
   /* ---------- 3MF ---------- */
@@ -193,7 +235,12 @@
     const chunks = []; for (let i = 0; i < colours.length; i += 4) chunks.push(colours.slice(i, i + 4));
     const cache = new Map(), files = [];
     async function mesh(d) {
-      if (!cache.has(d.mesh)) { const pos = parseStl(await loadMesh(d.mesh)); cache.set(d.mesh, printMesh(pos, d.flat)); }
+      if (!cache.has(d.mesh)) {
+        let pos;
+        if (d.compose) pos = composeSoup(d.compose, parseStl(await loadMesh("tile_" + d.compose.tile)), parseStl(await loadMesh(d.compose.obj)));
+        else pos = parseStl(await loadMesh(d.mesh));
+        cache.set(d.mesh, printMesh(pos, d.flat));
+      }
       return cache.get(d.mesh);
     }
     for (let c = 0; c < chunks.length; c++) {

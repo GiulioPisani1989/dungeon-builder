@@ -6,7 +6,8 @@ copies site/ next to them. The result is plain static files (GitHub Pages / any 
 Pieces (the names are what site/index.html asks for):
   grid, grid2d                       the 5x5 base plates (with wall grooves / thin 2D version)
   tile_<id>_view, tile_<id>          double-sided tiles, light mesh for the 3D view / full resolution for printing
-  stair_1, stair_2                   spiral staircases (one cell, 1 or 2 walls high)
+  stair_1..3                         spiral staircases (one cell, 1-3 walls high)
+  obj_<id>[_<walls>]                 props fused with a tile (furniture, columns, trees...), see generator/objects.py
   leaf, frame_round, frame_square    door leaf and window frames
   wall_<shape>_<pattern>_<top>       every wall variant
 """
@@ -26,6 +27,7 @@ import grid       # noqa: E402
 import tiles      # noqa: E402
 import walls      # noqa: E402
 import stairs     # noqa: E402
+import objects    # noqa: E402
 
 DIST = os.path.join(ROOT, "dist")
 MESHES = os.path.join(DIST, "meshes")
@@ -80,8 +82,10 @@ def main():
     for k in range(len(tiles.TILES)):
         save("tile_%d_view" % k, stl(*tiles.tile_one(k, 0.5)))
         save("tile_%d" % k, stl(*tiles.tile_one(k)))
-    for lv in (1, 2):
+    for lv in (1, 2, 3):
         save("stair_%d" % lv, manifold_stl(stairs.build(lv)))
+    for name, tri in objects.all_meshes():
+        save(name, objects.to_stl(tri))
     save("leaf", manifold_stl(walls.build_door_leaf()))
     save("frame_round", manifold_stl(walls.build_window_frame("round")))
     save("frame_square", manifold_stl(walls.build_window_frame("square")))

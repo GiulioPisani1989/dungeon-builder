@@ -4,7 +4,7 @@
     grid exactly like a tile (and it is left in the cell, the next floor's grid has the same cell EMPTY).
   * Above the foot a solid spiral of N sector steps winds round a central newel. Every step is a column that goes down to
     the foot, so there is nothing hanging in the air: it prints upright without supports.
-  * Height: LEVELS = 1 or 2 walls. The top step ends exactly at the walking surface of the floor above (tile top of the
+  * Height: LEVELS = 1, 2 or 3 walls. The top step ends exactly at the walking surface of the floor above (tile top of the
     next grid): total = FOOT + LEVELS * WALL_H + GRID_H.  The column passes through the opening of the next grid
     (radius R_OUT leaves ~0.8 mm to the 25.4 mm opening).
 """
@@ -72,7 +72,7 @@ def stl_bytes(m):
 def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "output", "stairs")
     os.makedirs(out, exist_ok=True)
-    for lv in (1, 2):
+    for lv in (1, 2, 3):
         m = build(lv)
         bb = m.bounding_box()
         print("stair_%d: volume %.2f cm3, bbox %s, genus %d" % (lv, m.volume() / 1000, [round(v, 2) for v in bb], m.genus()))

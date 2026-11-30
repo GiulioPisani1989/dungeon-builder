@@ -71,9 +71,13 @@
     <div class="psec-title" style="margin-top:8px">Tile colour</div>
     <div class="row" id="tcolBtns"></div>
     <div class="crow"><input type="color" id="tcolIn" value="#8E9089"><span>custom colour</span></div></div>
-  <div class="psec"><div class="psec-title">Spiral stairs (one cell)</div>
-    <div class="row" id="stairBtns"></div>
-    <div style="font-size:.6rem;color:var(--muted);margin-top:3px">The stair rises through the empty cell of the next floor's grid. Uses the tile colour.</div></div>
+  <div class="psec" id="objSec"><div class="psec-title">Object</div>
+    <div style="font-size:.6rem;color:var(--muted);margin-bottom:4px">Click a cell: the object is built on the <b>tile selected above</b> (same face and colour) and printed fused with it. Two-tile objects take the neighbouring cell too.</div>
+    <div id="objBtns"></div>
+    <div id="objOpts"><div class="psec-title" style="margin-top:8px" id="hTitle">Height (in walls)</div>
+    <div class="row" id="hBtns"></div>
+    <div class="row" style="margin-top:6px" id="rotRow"><button class="btn" id="rotBtn">Rotate: 0&deg;</button></div>
+    <div style="font-size:.6rem;color:var(--muted);margin-top:3px" id="objNote"></div></div></div>
   <div id="wallSecs">
   <div class="psec"><div class="psec-title">Wall: shape</div>
     <div class="row" id="shapeBtns"></div>
@@ -125,11 +129,19 @@ const TOPS=[['socket','Socket (extendable)'],['peg','Double peg'],['flat','Flat 
 const PATS=[['brick','Bricks'],['blocks','Blocks'],['rubble','Rubble'],['planks','Planks'],['rock','Rock'],
   ['courses','Courses'],['herringbone','Herringbone'],['logs','Logs'],['timber','Timber'],['cobblemix','Cobble mix']];
 const COLS=['#8E9089','#D9C48A','#6B4A2F','#4F8A2B','#9D432C','#3F7FBF','#E8E4DC','#2B2B2B'];
-const MAXL=6, MAXS=4;
+const MAXL=6, MAXS=4, EMBED=1.4, DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+/* id, label, group, cells (tiles it needs), variable height */
+const OBJS=[['stairs','Spiral stairs','Architecture',1,1],['column_round','Column (round)','Architecture',1,1],['column_square','Column (square)','Architecture',1,1],
+  ['bed','Bed','Furniture',2,0],['bathtub','Bathtub','Furniture',2,0],['cart','Cart','Furniture',2,0],['table','Table','Furniture',1,0],['chair','Chair','Furniture',1,0],
+  ['chest','Chest','Furniture',1,0],['barrel','Barrel','Furniture',1,0],['wardrobe','Wardrobe','Furniture',1,0],['bath','Wash basin','Furniture',1,0],
+  ['toilet','Toilet','Furniture',1,0],['safe','Safe','Furniture',1,0],['altar','Altar','Decoration',1,0],['candelabra','Candelabra','Decoration',1,0],
+  ['fire_pit','Fire pit','Decoration',1,0],['explosives','Explosives','Decoration',1,0],['tree_bare','Tree (bare)','Nature',1,0],['tree_leafy','Tree (leafy)','Nature',1,0]];
+const objDef=id=>OBJS.find(o=>o[0]===id);
+const objMesh=(id,h)=>id==='stairs'?'stair_'+h:'obj_'+id+(objDef(id)[4]?'_'+h:'');
 
 /* ---- state: every floor has its own grids, tiles and walls ---- */
 const S={mode2d:false,n:1,lvl:0,tool:'tile',tile:0,tcol:'#8E9089',shape:'intact',top:'socket',pat:'brick',wcol:'#8E9089',gridTr:true,
-  layers:[],tiles:[],hw:[],vw:[],stair:1,cut:false};
+  layers:[],tiles:[],hw:[],vw:[],obj:'column_round',oh:1,rot:0,cut:false};
 const mk=(r,c)=>Array.from({length:r},()=>new Array(c).fill(null));
 const dims=l=>({CX:S.layers[l].gx*CN,CY:S.layers[l].gy*CN});
 function allocLayer(l){
@@ -238,6 +250,9 @@ async function rebuild(){
     for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){
       const t=S.tiles[l][j][i];if(!t||!L.floor)continue;
       if(t.stair){add(geo('stair_'+t.stair),g=>{const m=new THREE.Mesh(g,material(t.color));m.position.set(OX+i*P+P/2,OY+j*P+P/2,zg+TILE_Z0);grp.add(m);});continue;}
+      if(t.obj){const od=objDef(t.obj),dd=DIRS[(t.rot/90)|0],k2=od[3]===2?.5:0,cx=OX+i*P+P/2+dd[0]*P*k2,cy=OY+j*P+P/2+dd[1]*P*k2;
+        add(geo(objMesh(t.obj,t.h)),g=>{const m=new THREE.Mesh(g,material(t.color));m.position.set(cx,cy,zg+TILE_Z0+EMBED);m.rotation.z=t.rot*Math.PI/180;grp.add(m);});
+        if(k2){const lg=P-TILE+1,bx=new THREE.Mesh(new THREE.BoxGeometry(dd[0]?lg:22,dd[1]?lg:22,1.1),material(t.color));bx.position.set(cx,cy,zg+TILE_Z0+1.55);grp.add(bx);}}
       add(geo('tile_'+t.id+'_view',g=>g.translate(-TILE/2,-TILE/2,-TH/2)),g=>{
         const m=new THREE.Mesh(g,material(t.color));
         m.position.set(OX+i*P+P/2,OY+j*P+P/2,zg+TILE_Z0+TH/2);if(t.face)m.rotation.y=Math.PI;grp.add(m);});
@@ -283,27 +298,52 @@ function showGhost(h){
   if(wallMode){const e=h.edge,st=(e.k==='h'?S.hw[S.lvl]:S.vw[S.lvl])[e.j][e.i],hh=st?st.length:0,zb=z+(S.tool==='erase'?Math.max(0,hh-1):hh)*HB;
     if(e.k==='h'){ghost.scale.set(P-1,R,HB);ghost.position.set(ox+e.i*P+P/2,oy+e.j*P,zb+HB/2);}
     else{ghost.scale.set(R,P-1,HB);ghost.position.set(ox+e.i*P,oy+e.j*P+P/2,zb+HB/2);}
-  }else{ghost.scale.set(TILE,TILE,S.tool==='stair'?HB*S.stair:4);ghost.position.set(ox+h.i*P+P/2,oy+h.j*P+P/2,z+(S.tool==='stair'?HB*S.stair/2:2));}
+  }else if(S.tool==='object'){const od=objDef(S.obj),dd=DIRS[(S.rot/90)|0],k2=od[3]===2?1:0,hh=od[4]?HB*S.oh:16;
+    ghost.scale.set(TILE+(dd[0]?Math.abs(dd[0])*P*k2:0),TILE+(dd[1]?P*k2:0),hh);
+    ghost.position.set(ox+h.i*P+P/2+dd[0]*P*k2/2,oy+h.j*P+P/2+dd[1]*P*k2/2,z+hh/2);
+  }else{ghost.scale.set(TILE,TILE,4);ghost.position.set(ox+h.i*P+P/2,oy+h.j*P+P/2,z+2);}
   ghost.material.color.set(S.tool==='erase'?0xcc3333:0xd4693a);
 }
+/* two-tile objects: the second cell has link:[di,dj] pointing back at the cell that holds the object */
+function cellAt(l,i,j){return (S.tiles[l][j]&&S.tiles[l][j][i])||null;}
+function clearAt(l,i,j){
+  const c=cellAt(l,i,j);if(!c)return;
+  if(c.link){S.tiles[l][j+c.link[1]][i+c.link[0]]=null;}
+  else if(c.obj&&objDef(c.obj)[3]===2){const dd=DIRS[(c.rot/90)|0],p=cellAt(l,i+dd[0],j+dd[1]);if(p&&p.link)S.tiles[l][j+dd[1]][i+dd[0]]=null;}
+  S.tiles[l][j][i]=null;}
+function wallBetween(l,ai,aj,bi,bj){
+  const a=cellAt(l,ai,aj),b=cellAt(l,bi,bj);
+  return !!((a&&a.link&&ai+a.link[0]===bi&&aj+a.link[1]===bj)||(b&&b.link&&bi+b.link[0]===ai&&bj+b.link[1]===aj));}
 function place(h){
   if(!h)return;
   const l=S.lvl,e=h.edge;
   if(S.tool==='tile'){
     if(!S.layers[l].floor){toast('This floor has no floor grid: enable it to place tiles');return;}
-    const t=TILES[S.tile],cur=S.tiles[l][h.j][h.i],nt={id:t.id,face:t.face,color:S.tcol};
-    S.tiles[l][h.j][h.i]=same(cur,nt)?null:nt;}
-  else if(S.tool==='stair'){
-    if(!S.layers[l].floor){toast('This floor has no floor grid: enable it to place stairs');return;}
-    const cur=S.tiles[l][h.j][h.i],ns={stair:S.stair,color:S.tcol};
-    S.tiles[l][h.j][h.i]=same(cur,ns)?null:ns;}
+    const t=TILES[S.tile],cur=S.tiles[l][h.j][h.i],nt={id:t.id,face:t.face,color:S.tcol},plain=cur&&!cur.obj&&!cur.link&&!cur.stair;
+    clearAt(l,h.i,h.j);
+    S.tiles[l][h.j][h.i]=(plain&&same(cur,nt))?null:nt;}
+  else if(S.tool==='object'){
+    if(!S.layers[l].floor){toast('This floor has no floor grid: enable it to place objects');return;}
+    const od=objDef(S.obj),{CX,CY}=dims(l);
+    if(S.obj==='stairs'){clearAt(l,h.i,h.j);S.tiles[l][h.j][h.i]={stair:S.oh,color:S.tcol};}
+    else{
+      const t=TILES[S.tile],dd=DIRS[(S.rot/90)|0],i2=h.i+dd[0],j2=h.j+dd[1];
+      if(od[3]===2){
+        if(i2<0||j2<0||i2>=CX||j2>=CY){toast('This object needs two cells: not enough room on this side (rotate it)');return;}
+        if(wallBetween(l,h.i,h.j,i2,j2)){toast('A wall stands between those two cells');return;}}
+      clearAt(l,h.i,h.j);
+      const base={id:t.id,face:t.face,color:S.tcol};
+      S.tiles[l][h.j][h.i]=Object.assign({},base,{obj:S.obj,rot:S.rot,h:od[4]?S.oh:0});
+      if(od[3]===2){clearAt(l,i2,j2);S.tiles[l][j2][i2]=Object.assign({},base,{link:[-dd[0],-dd[1]]});}
+    }}
   else if(S.tool==='wall'){const arr=e.k==='h'?S.hw[l]:S.vw[l],w=wallSpec(),st=arr[e.j][e.i];
+    if(e.k==='h'?wallBetween(l,e.i,e.j-1,e.i,e.j):wallBetween(l,e.i-1,e.j,e.i,e.j)){toast('A two-tile object (bed, bathtub, cart) crosses this edge');return;}
     if(!st)arr[e.j][e.i]=[w];
     else{const top=st[st.length-1];
       if(top.top==='socket'&&st.length<MAXS)st.push(w);
       else if(top.top==='socket'){toast('Maximum '+MAXS+' walls high');return;}
       else{st[st.length-1]=w;toast('The top of that wall has no socket: it was replaced instead of stacked');}}}
-  else{ if(h.near){const arr=e.k==='h'?S.hw[l]:S.vw[l],st=arr[e.j][e.i];if(st){st.pop();if(!st.length)arr[e.j][e.i]=null;}} else S.tiles[l][h.j][h.i]=null; }
+  else{ if(h.near){const arr=e.k==='h'?S.hw[l]:S.vw[l],st=arr[e.j][e.i];if(st){st.pop();if(!st.length)arr[e.j][e.i]=null;}} else clearAt(l,h.i,h.j); }
   rebuild();
 }
 let pd=null;
@@ -320,11 +360,17 @@ function mkBtns(id,items,get,set,cls){
   el._get=get;el._cls=cls||'on';
 }
 function refresh(){
-  ['lvlBtns','toolBtns','stairBtns','tileBtns','tcolBtns','shapeBtns','topBtns','patBtns','wcolBtns'].forEach(id=>{
+  ['lvlBtns','toolBtns','objBtns','hBtns','tileBtns','tcolBtns','shapeBtns','topBtns','patBtns','wcolBtns'].forEach(id=>{
     const el=document.getElementById(id);el.querySelectorAll('button').forEach(b=>b.classList.toggle(el._cls,el._get()===b._v));});
   const sh=S.shape;document.getElementById('topBtns').style.opacity=(sh==='broken'||sh==='crenel')?.4:1;
   document.getElementById('patBtns').style.opacity=(sh==='rune'||sh==='cage')?.4:1;
   document.querySelectorAll('#tileBtns .chip').forEach(c=>{c.style.background=S.tcol;});
+  const od=objDef(S.obj);
+  document.getElementById('hBtns').parentElement.querySelector('#hTitle').style.display=od[4]?'':'none';
+  document.getElementById('hBtns').style.display=od[4]?'':'none';
+  document.getElementById('rotRow').style.display=(od[3]===2||(S.obj!=='stairs'&&S.obj!=='column_round'))?'':'none';
+  document.getElementById('rotBtn').innerHTML='Rotate: '+S.rot+'&deg;';
+  document.getElementById('objNote').textContent=od[4]?(S.obj==='stairs'?'The stair rises through the empty cell of the next floor\'s grid.':'The column ends at the top of the wall layer, so it carries the grid of the next floor.'):(od[3]===2?'Needs this cell and the next one in the rotation direction.':'');
   const L=S.layers[S.lvl];
   document.getElementById('layerTitle').textContent='Floor '+(S.lvl+1);
   document.getElementById('oxIn').value=L.ox;document.getElementById('oyIn').value=L.oy;document.getElementById('cutChk').checked=S.cut;document.getElementById('gxIn').value=L.gx;document.getElementById('gyIn').value=L.gy;
@@ -334,22 +380,27 @@ function buildLevelBtns(){
   mkBtns('lvlBtns',Array.from({length:S.n},(_,n)=>({value:n,label:'F'+(n+1)})),()=>S.lvl,n=>{S.lvl=n;rebuild();},'on2');
 }
 buildLevelBtns();
-mkBtns('toolBtns',[['tile','Tile'],['stair','Stairs'],['wall','Wall'],['erase','Erase']].map(a=>({value:a[0],label:a[1]})),()=>S.tool,v=>{S.tool=v;});
+mkBtns('toolBtns',[['tile','Tile'],['wall','Wall'],['object','Object'],['erase','Erase']].map(a=>({value:a[0],label:a[1]})),()=>S.tool,v=>{S.tool=v;});
 (function(){const el=document.getElementById('tileBtns');el.innerHTML='';
   for(let id=0;id<5;id++){const pill=document.createElement('span');pill.className='pill';
     pill.innerHTML='<span class="chip"></span>';
     [0,1].forEach(f=>{const i=id*2+f,b=document.createElement('button');b.className='btn';b.textContent=TILES[i].name;b._v=i;
-      b.onclick=()=>{S.tile=i;S.tool='tile';refresh();};pill.appendChild(b);
+      b.onclick=()=>{S.tile=i;if(S.tool!=='object')S.tool='tile';refresh();};pill.appendChild(b);
       if(!f){const sl=document.createElement('span');sl.className='sl';sl.textContent='/';pill.appendChild(sl);}});
     el.appendChild(pill);}
   el._get=()=>S.tile;el._cls='on';})();
-mkBtns('stairBtns',[1,2].map(n=>({value:n,label:n+(n===1?' wall high':' walls high')})),()=>S.stair,v=>{S.stair=v;S.tool='stair';});
-mkBtns('tcolBtns',COLS.map(c=>({value:c,sw:1})),()=>S.tcol,v=>{S.tcol=v;if(S.tool!=='stair')S.tool='tile';document.getElementById('tcolIn').value=v;},'on');
+(function(){const el=document.getElementById('objBtns');el.innerHTML='';let g='',row=null;
+  OBJS.forEach(o=>{if(o[2]!==g){g=o[2];const t=document.createElement('div');t.className='psec-title';t.style.marginTop='6px';t.textContent=g;el.appendChild(t);row=document.createElement('div');row.className='row';el.appendChild(row);}
+    const b=document.createElement('button');b.className='btn';b.textContent=o[1]+(o[3]===2?' (2 tiles)':'');b._v=o[0];b.onclick=()=>{S.obj=o[0];S.tool='object';refresh();};row.appendChild(b);});
+  el._get=()=>S.obj;el._cls='on';})();
+mkBtns('hBtns',[1,2,3].map(n=>({value:n,label:n+(n===1?' wall':' walls')})),()=>S.oh,v=>{S.oh=v;S.tool='object';});
+document.getElementById('rotBtn').onclick=()=>{S.rot=(S.rot+90)%360;S.tool='object';refresh();};
+mkBtns('tcolBtns',COLS.map(c=>({value:c,sw:1})),()=>S.tcol,v=>{S.tcol=v;if(S.tool!=='object')S.tool='tile';document.getElementById('tcolIn').value=v;},'on');
 mkBtns('shapeBtns',SHAPES.map(a=>({value:a[0],label:a[1]})),()=>S.shape,v=>{S.shape=v;S.tool='wall';});
 mkBtns('topBtns',TOPS.map(a=>({value:a[0],label:a[1]})),()=>S.top,v=>{S.top=v;S.tool='wall';});
 mkBtns('patBtns',PATS.map(a=>({value:a[0],label:a[1]})),()=>S.pat,v=>{S.pat=v;S.tool='wall';});
 mkBtns('wcolBtns',COLS.map(c=>({value:c,sw:1})),()=>S.wcol,v=>{S.wcol=v;S.tool='wall';document.getElementById('wcolIn').value=v;},'on');
-document.getElementById('tcolIn').oninput=e=>{S.tcol=e.target.value;S.tool='tile';refresh();};
+document.getElementById('tcolIn').oninput=e=>{S.tcol=e.target.value;if(S.tool!=='object')S.tool='tile';refresh();};
 document.getElementById('wcolIn').oninput=e=>{S.wcol=e.target.value;S.tool='wall';refresh();};
 document.getElementById('leafColor').oninput=()=>rebuild();
 document.getElementById('nLayers').onchange=e=>{setLayers(+e.target.value||1);buildLevelBtns();refresh();rebuild();};
@@ -391,16 +442,18 @@ refresh();
 
 /* ---- bill of materials / export ---- */
 function spec(){
-  const tiles={},walls={},stairs={};let grids=0,grids2d=0;
+  const tiles={},walls={},stairs={},objects={};let grids=0,grids2d=0;
   for(let l=0;l<(S.mode2d?1:S.n);l++){
     const L=S.layers[l],{CX,CY}=dims(l);if(L.floor){if(S.mode2d)grids2d+=L.gx*L.gy;else grids+=L.gx*L.gy;}
     for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){const t=S.tiles[l][j][i];if(t&&t.stair&&L.floor){const k=t.stair+'|'+t.color;stairs[k]=stairs[k]||{levels:t.stair,color:t.color,n:0};stairs[k].n++;}
+      else if(t&&t.link&&L.floor){}
+      else if(t&&t.obj&&L.floor){const k=[t.obj,t.rot,t.h,t.id,t.face,t.color].join('|');objects[k]=objects[k]||{obj:t.obj,rot:t.rot,h:t.h,id:t.id,face:t.face,color:t.color,span:objDef(t.obj)[3],n:0};objects[k].n++;}
       else if(t&&L.floor){const k=t.id+'|'+t.color;tiles[k]=tiles[k]||{id:t.id,color:t.color,n:0};tiles[k].n++;}}
     if(S.mode2d)continue;
     const addW=st=>{if(!st)return;st.forEach(w=>{const k=JSON.stringify(w);walls[k]=walls[k]||{w:w,n:0};walls[k].n++;});};
     S.hw[l].forEach(r=>r.forEach(addW));S.vw[l].forEach(r=>r.forEach(addW));
   }
-  return {name:S.mode2d?'dungeon2d':'dungeon',grids:grids,grids2d:grids2d,tiles:Object.values(tiles),stairs:Object.values(stairs),
+  return {name:S.mode2d?'dungeon2d':'dungeon',grids:grids,grids2d:grids2d,tiles:Object.values(tiles),stairs:Object.values(stairs),objects:Object.values(objects),pitch:P,
     walls:Object.values(walls).map(o=>Object.assign({},o.w,{n:o.n})),leafColor:document.getElementById('leafColor').value};
 }
 const nameOf=(arr,v)=>(arr.find(a=>a[0]===v)||[v,v])[1];
@@ -410,6 +463,7 @@ function bomHtml(){
   h+=ln('Tile',sp.tiles.reduce((a,t)=>a+t.n,0),1);
   sp.tiles.forEach(t=>{const f=TILES.filter(x=>x.id===t.id).map(x=>x.name).join(' / ');h+=ln('<span class="chip" style="background:'+t.color+'"></span>'+f,t.n);});
   if(sp.stairs.length){h+=ln('Spiral stairs',sp.stairs.reduce((a,t)=>a+t.n,0),1);sp.stairs.forEach(t=>{h+=ln('<span class="chip" style="background:'+t.color+'"></span>'+t.levels+(t.levels===1?' wall':' walls')+' high',t.n);});}
+  if(sp.objects.length){h+=ln('Objects (fused with a tile)',sp.objects.reduce((a,o)=>a+o.n,0),1);sp.objects.forEach(o=>{const f=TILES.filter(x=>x.id===o.id)[o.face].name;h+=ln('<span class="chip" style="background:'+o.color+'"></span>'+objDef(o.obj)[1]+(objDef(o.obj)[4]?' '+o.h+(o.h===1?' wall':' walls'):'')+' on '+f+(o.span===2?' (2 tiles)':''),o.n);});}
   h+=ln('Walls',sp.walls.reduce((a,w)=>a+w.n,0),1);
   let leaf=0,frm=0;
   sp.walls.forEach(w=>{h+=ln(nameOf(SHAPES,w.shape)+' &middot; '+(w.shape==='rune'?'runes':nameOf(PATS,w.pattern))+' &middot; '+nameOf(TOPS,w.top)+' <span class="chip" style="background:'+w.color+'"></span>',w.n);
@@ -424,7 +478,7 @@ document.getElementById('bomBtn').onclick=()=>{document.getElementById('bomBody'
 let tt;function toast(m){const t=document.getElementById('toast');t.innerHTML=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),7000);}
 document.getElementById('exportBtn').onclick=async function(){
   const sp=spec();
-  if(!sp.grids&&!sp.grids2d&&!sp.tiles.length&&!sp.walls.length&&!sp.stairs.length){toast('Nothing to export');return;}
+  if(!sp.grids&&!sp.grids2d&&!sp.tiles.length&&!sp.walls.length&&!sp.stairs.length&&!sp.objects.length){toast('Nothing to export');return;}
   toast('building the 3MF files… (one colour per plate)');
   try{
     const settings=await (await fetch('bambu_a1mini_settings.json')).json();
@@ -445,7 +499,7 @@ document.getElementById('exportBtn').onclick=async function(){
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;
   if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
 (function loop(){requestAnimationFrame(loop);resize();tickAnim();controls.update();renderer.render(scene,camera);syncCube();})();
-window.__b7={place,restore,loadDemo,hOf,S,rebuild,spec,setLayers,allocLayer,zOf,renderer,scene,camera,controls,floor,centre};
+window.__b7={place,clearAt,restore,loadDemo,hOf,S,rebuild,spec,setLayers,allocLayer,zOf,renderer,scene,camera,controls,floor,centre};
 rebuild();
 })();
 </script>
