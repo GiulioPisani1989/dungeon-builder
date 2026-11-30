@@ -1,0 +1,11 @@
+{
+  "name": "dungeon-builder",
+  "owner": { "name": "GiulioPisani1989" },
+  "plugins": [
+    {
+      "name": "dungeon-builder",
+      "source": "./",
+      "description": "Design printable modular D&D dungeons (floors, walls, stairs, furniture) from a description: writes a JSON for the Dungeon Builder web tool and previews it."
+    }
+  ]
+}

@@ -70,6 +70,13 @@ Claude writes a small script with the skill's `dungeon_lib.py`, checks it with `
 props...) and gives you a `my-dungeon.json`. Claude can also show it to you straight away: `python .claude/skills/dungeon-builder/scripts/preview_dungeon.py my-dungeon.json` opens your browser on it, `--online` opens this web tool with the dungeon inside the link, `--png` / `--gif` render an image headlessly. You can also drop the .json file on the page, or open `...?load=file.json` / `...#d=<gzip+base64url>` links. Then tweak it and press **3MF**.
 `example_castle.py` (the demo castle) is the worked example.
 
+**Install as a plugin** (inside Claude Code):
+
+```text
+/plugin marketplace add GiulioPisani1989/dungeon-builder
+/plugin install dungeon-builder@dungeon-builder
+```
+
 **Already have a project?** The skill is self-contained: copy just that folder into your project (`<your-repo>/.claude/skills/dungeon-builder`) or into `~/.claude/skills/` (available everywhere). No need to clone or build the rest:
 
 ```bash

@@ -1,0 +1,10 @@
+{
+  "name": "dungeon-builder",
+  "version": "1.0.0",
+  "description": "Skill that designs printable modular D&D dungeons for the Dungeon Builder web tool (Bambu Lab A1 mini).",
+  "author": { "name": "GiulioPisani1989" },
+  "homepage": "https://giuliopisani1989.github.io/dungeon-builder/",
+  "repository": "https://github.com/GiulioPisani1989/dungeon-builder",
+  "license": "MIT",
+  "skills": "./.claude/skills/"
+}
