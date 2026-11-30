@@ -403,7 +403,7 @@ document.getElementById('exportBtn').onclick=async function(){
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;
   if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
 (function loop(){requestAnimationFrame(loop);resize();tickAnim();controls.update();renderer.render(scene,camera);syncCube();})();
-window.__b7={S,rebuild,spec,setLayers,allocLayer,zOf};
+window.__b7={S,rebuild,spec,setLayers,allocLayer,zOf,renderer,scene,camera,controls,floor,centre};
 rebuild();
 })();
 </script>
