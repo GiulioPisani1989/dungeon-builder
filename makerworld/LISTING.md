@@ -1,0 +1,74 @@
+# MakerWorld listing – ready to paste
+
+## Title
+**Dungeon Builder – modular snap-together dungeon system + free web tool (A1 mini, no supports)**
+
+## Short summary (one line)
+Design your dungeon in the browser, print it without supports: interlocking 5×5 base grids, loose double-sided tiles (1-inch cells), stackable walls with doors and windows, multi-floor and a light 2D mode.
+
+## Description (paste as is)
+
+**Dungeon Builder** is a free, modular, "Lego-like" dungeon system for D&D and other tabletop RPGs, made for the **Bambu Lab A1 mini**.
+Everything plugs into a 5 × 5 **base grid**, so you can build any room, any size, over several floors – and take it apart and store it again.
+
+**🔧 Free web tool – design it, then get the 3MF files:**
+https://giuliopisani1989.github.io/dungeon-builder/
+Place tiles and walls in 3D, choose colours, press **3MF** and open the files in Bambu Studio. No install, no account. The tool lists exactly what you need to print.
+
+**What is in the system**
+- **Base grid 5 × 5** – 167 mm plate, 25 cells. Grids click together side by side (alternating tabs and notches, 0.3 mm total tolerance), so you can expand to any size. Cells take **standard 25.4 mm (1 inch) miniature bases**.
+- **Tiles** – loose, **double-sided** floor tiles (5 tiles × 2 faces = 10 terrains): Flagstone / Gravel, Dirt / Planks, Grass / Tiles, Sand / Cracked earth, Water / Ice. Drop them in from the top or the bottom, flip them to change terrain, print them in any colour.
+- **Walls** – 25.4 mm tall, stackable. Pegs underneath lock into the grid; the top is a **socket** (extendable: another wall or a whole new floor on top), **double pegs**, or **flat**. Shapes: intact, round window, square window, hinged door, runes, cage, broken, crenellated. 10 stone / brick / wood patterns.
+- **Doors and window frames** – separate inserts that snap into the wall (the door leaf really opens).
+- **2D grid** – a thin (1.6 mm), light grid for flat battle maps: same tiles and joints, no walls, much less plastic.
+
+**Designed to print without supports** – 45° chamfers, walls printed lying flat, 0.2 mm clearance. One colour per plate.
+
+**Files in this upload** (one piece of each; use *Arrange / clone* in the slicer for more)
+1. `01_grid_5x5` – the 3D base grid (white)
+2. `02_grid_2D_5x5` – the thin grid for 2D maps
+3. `03_tiles_x1_each` – 4 double-sided tiles (flagstone/gravel, dirt/planks, grass/tiles, sand/cracked earth)
+4. `04_tile_water_ice_x1` – the water/ice tile
+5. `05_walls_all_shapes` – every wall shape + door leaf and window frames
+6. `06_walls_10_patterns` – the 10 wall patterns
+7. `07_walls_top_variants` – socket / double peg / flat tops
+For bigger dungeons use the web tool: it counts everything and exports the plates for you.
+
+**Quick guide for one 5 × 5 room:** 1 base grid · 25 tiles (any mix) · about 20 walls (4 sides of 5, windows and a door as you like).
+
+**Print settings** (the included 3MF already has them): PLA · 0.4 mm nozzle · 0.20 mm layer · Textured PEI plate · first layer 0.25 mm · **no supports**.
+The 3MF carries a **Z offset of +0.02 mm** (`G29.1 Z{0.02}`) in the start G-code so the nozzle does not get too close to the bed during calibration – check it matches your printer.
+
+**Assembly**
+1. Press the grids together side by side. 2. Drop in the tiles. 3. Stand the walls on the ribs (tongue in the groove, pegs through the slots). 4. Stack walls or add a grid on top for the next floor. 5. Doors and window frames: lift the insert ~0.7 mm so the pins enter the holes, then drop it.
+If the fit is too tight or too loose on your printer, change `JOINT_CLR` / `CLEAR` in the open-source generator and rebuild.
+
+**Open source & license**
+Code (generators + web tool): MIT. Models, STL/3MF files and patterns: **CC BY-NC 4.0** (free to print and remix for non-commercial use, with credit).
+Source: https://github.com/GiulioPisani1989/dungeon-builder
+
+*Not affiliated with Bambu Lab.*
+
+## Tags
+dungeon, dnd, tabletop, rpg, modular, terrain, tiles, walls, no supports, bambu a1 mini, miniatures, battle map, 28mm, 1 inch
+
+## Category / license
+Category: Toys & Games → Tabletop / Role-playing. License on MakerWorld: **Creative Commons – Attribution – Non-Commercial (CC BY-NC)**.
+
+## Suggested gallery pictures
+`docs/screenshot.png` (the web tool). Add photos of the printed grid, a built room and the door/window frame close-ups.
+
+---
+
+# Repository description (GitHub "About" box)
+
+**Description:** Free modular print-in-place dungeon system for D&D (Bambu A1 mini) + browser tool that exports ready-to-print 3MF files.
+**Website:** https://giuliopisani1989.github.io/dungeon-builder/
+**Topics:** `dungeon` `dnd` `tabletop-rpg` `3d-printing` `bambu-lab` `3mf` `terrain` `threejs` `manifold3d` `github-pages`
+
+# Deploy notes
+
+- Pages source: **GitHub Actions** (Settings → Pages). Every push to `main` runs `.github/workflows/pages.yml`: it installs the requirements,
+  runs `scripts/build_site.py` (≈40 s, generates the 160 pieces as compressed STL) and publishes `dist/`.
+- Live site: https://giuliopisani1989.github.io/dungeon-builder/ (the browser caches pages for 10 minutes: Ctrl+F5 after a deploy).
+- Local test: `pip install -r requirements.txt && python scripts/build_site.py && cd dist && python -m http.server 8000`.

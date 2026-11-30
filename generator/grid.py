@@ -172,6 +172,7 @@ def write_stl(m, path):
 
 # ---- 2D version: no walls, so no grooves/slots, narrow ribs and a thin plate (much less material) ---------------
 FLAT_R, FLAT_H = 4.0, 1.6
+FLAT_TAB = 0.9      # 2D joints: tabs stick out only 0.9 mm, the notches leave 2.0 - 0.9 = 1.1 mm of rib (sturdier edge)
 FLAT_P = 25.4 + FLAT_R
 
 
@@ -180,7 +181,7 @@ def build_flat(n=5):
     global P, R, H, O, TAB_D, W, N
     old = (P, R, H, O, TAB_D, W, N)
     try:
-        P, R, H, TAB_D = FLAT_P, FLAT_R, FLAT_H, FLAT_R / 2
+        P, R, H, TAB_D = FLAT_P, FLAT_R, FLAT_H, FLAT_TAB
         O = P - R
         return build(n, walls=False)
     finally:
