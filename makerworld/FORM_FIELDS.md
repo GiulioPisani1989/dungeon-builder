@@ -19,7 +19,9 @@ Scatta con luce morbida e sfondo neutro: (1) la griglia 5×5 stampata con i tile
 ## Informazioni sul modello
 - **Nome modello** (≤50 caratteri, qui 49): `Dungeon Builder - Modular D&D Dungeon + Web Tool`
 - **Categoria**: cerca `tabletop`, poi `gaming`/`giochi da tavolo` e scegli la voce di giochi di ruolo / terreno da tavolo; in alternativa `dungeon`.
-- **Tag** (invio dopo ognuno): `dungeon`, `dnd`, `dungeons and dragons`, `tabletop`, `rpg`, `terrain`, `modular`, `tiles`, `walls`, `battle map`, `miniatures`, `1 inch`, `no supports`, `bambu a1 mini`, `snap fit`, `multi floor`, `door`, `window`, `free tool`
+- **Tag** (il separatore è lo **spazio**, quindi solo parole singole; il campo accetta max 100 caratteri in totale, questa riga ne usa 99): incolla
+  `dungeon dnd tabletop rpg terrain modular tiles walls battlemap miniatures nosupports a1mini snapfit`
+  Se hai spazio, aggiungi altre parole singole come `gaming` o `dungeonmaster`.
 - **Licenza** (equivale a CC BY-NC 4.0, la stessa del repo):
   - Consenti la condivisione delle modifiche? → **Sì**
   - Consenti l'uso commerciale? → **No**

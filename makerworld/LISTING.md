@@ -45,8 +45,8 @@ Source: https://github.com/GiulioPisani1989/dungeon-builder
 
 *Not affiliated with Bambu Lab.*
 
-## Tags
-dungeon, dnd, tabletop, rpg, modular, terrain, tiles, walls, no supports, bambu a1 mini, miniatures, battle map, 28mm, 1 inch
+## Tags (space-separated single words, max 100 characters in total)
+dungeon dnd tabletop rpg terrain modular tiles walls battlemap miniatures nosupports a1mini snapfit
 
 ## Category / license
 Category: Toys & Games → Tabletop / Role-playing. License on MakerWorld: **Creative Commons – Attribution – Non-Commercial (CC BY-NC)**.
