@@ -37,3 +37,11 @@ Scatta con luce morbida e sfondo neutro: (1) la griglia 5×5 stampata con i tile
 1. Apri il 3MF in Bambu Studio e controlla i 6 piatti (un colore per piatto). Se vuoi un profilo con la tua calibrazione per le foto di anteprima, cambialo solo sul tuo PC: il file pubblicato resta con il profilo standard.
 2. Stampa almeno la griglia, un tile e una parete e fotografali: sono le tue foto reali.
 3. Controlla che i link nella descrizione si aprano: tool `https://giuliopisani1989.github.io/dungeon-builder/` e repo `https://github.com/GiulioPisani1989/dungeon-builder`.
+
+## Print profile description (paste in the profile's description field)
+
+**Dungeon Builder – all parts, 6 plates, no supports.**
+Stock Bambu Studio profile for the A1 mini: 0.20mm Standard @BBL A1M, 0.4 mm nozzle, Generic PLA, Textured PEI plate, no supports, no custom Z offset or first-layer tweaks.
+The project holds every part once (29 parts) with **one colour per plate**: plate 1 = 3D base grid, plate 2 = thin 2D grid, plate 3 = walls + two tiles (grey), plate 4 = dirt/planks tile, door leaf and window frames (brown), plate 5 = grass/tiles tile (green), plate 6 = sand/cracked-earth tile (tan). The colours are only suggestions: assign any filament to any plate.
+Need more copies? Select a part and use *Clone* / *Arrange* – or design your own dungeon in the free web tool, which counts everything and exports the plates for you: https://giuliopisani1989.github.io/dungeon-builder/
+Tips: print the grid first and check that a tile drops in freely; walls are printed lying flat, which is why no supports are needed. If your parts are too tight or too loose, adjust your printer's flow/XY compensation or change the tolerances in the open-source generator.
