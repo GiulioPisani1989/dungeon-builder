@@ -82,6 +82,8 @@ def main():
     for k in range(len(tiles.TILES)):
         save("tile_%d_view" % k, stl(*tiles.tile_one(k, 0.5)))
         save("tile_%d" % k, stl(*tiles.tile_one(k)))
+        save("tile2d_%d_view" % k, stl(*tiles.tile_one(k, 0.5, plug=False)))     # 2D plate: plain tile, no plug under the bed
+        save("tile2d_%d" % k, stl(*tiles.tile_one(k, plug=False)))
     for lv in (1, 2, 3):
         save("stair_%d" % lv, manifold_stl(stairs.build(lv)))
     for name, tri in objects.all_meshes():

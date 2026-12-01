@@ -27,6 +27,9 @@ TILE = grid.TILE           # 25.0
 CH = grid.CH           # 45 degree chamfer on both faces = the grid chamfer (0.6)
 BAND = 1.2                  # straight band at the widest plane
 THICK = 2 * CH + BAND       # 2.4: sits on the grid chamfer and sticks out ~1.6 mm; flat faces 23.8 mm
+PLUG_W = 24.1               # plug width: grid throat is 24.2, so 0.05 mm per side
+PLUG_D = 1.0                # the pattern is extruded this far on each face (plug length below the 25.0 collar chamfer)
+PLUG_LEAD = 0.4             # 45 degree lead-in at the end of the plug
 AMP = 0.6                   # relief depth per face
 STEP = 0.25                 # mesh step (mm)
 RES = 400                   # raster size of a pattern
@@ -309,12 +312,39 @@ def tile_mesh(face_top, face_bottom, step=None):
     return np.array(V), np.array(T)
 
 
-def tile_one(k, step=None):
-    """(V, T) of TILES[k] (face A on top)."""
+def plug_mesh(face_top, face_bottom, step=None):
+    """Tile with a plug: the pattern is extruded PLUG_D further on BOTH faces as a straight 'plug' (PLUG_W wide, a
+    little narrower than the 24.2 mm throat of the grid cell), so the tile goes deep into the hole, is guided by it and
+    no longer pops out. The old 25.0 mm collar (45 degree chamfers that seat on the grid chamfer, the band) is kept
+    exactly where it was, so everything else (objects, stairs, walls, heights of the grid) stays unchanged.
+    z runs from -PLUG_D to THICK + PLUG_D; the collar band is still at THICK/2 +- BAND/2."""
+    from manifold3d import Manifold, Mesh
+    global TILE, THICK, BAND
+    old = (TILE, THICK, BAND)
+    off = (TILE - PLUG_W) / 2
+    try:
+        TILE, THICK, BAND = PLUG_W, old[1] + 2 * PLUG_D, old[1] + 2 * PLUG_D - 2 * PLUG_LEAD
+        V, T = tile_mesh(face_top, face_bottom, step)
+    finally:
+        TILE, THICK, BAND = old
+    V = V + np.array([off, off, -PLUG_D])
+    core = Manifold(Mesh(vert_properties=V.astype(np.float32), tri_verts=T.astype(np.uint32)))
+    mid, hb = THICK / 2, BAND / 2
+    pts = []
+    for z, w in ((mid - hb - 0.5, TILE - 2 * 0.5 - 0.0), (mid - hb, TILE), (mid + hb, TILE), (mid + hb + 0.5, TILE - 2 * 0.5)):
+        for sx in (0, 1):
+            for sy in (0, 1):
+                pts.append((TILE / 2 + (sx - .5) * w, TILE / 2 + (sy - .5) * w, z))
+    out = (core + Manifold.hull_points(pts)).to_mesh()
+    return np.asarray(out.vert_properties)[:, :3].astype(np.float64), np.asarray(out.tri_verts).astype(np.int64)
+
+
+def tile_one(k, step=None, plug=True):
+    """(V, T) of TILES[k] (face A on top). plug=False: the plain tile for the 2D plate (no plug under the bed)."""
     color, name, fa, fb, slot, hx = TILES[k]
     rng = random.Random(7000 + k)
     pa, pb = fa(rng), fb(rng)
-    return tile_mesh(pa.raster(), pb.raster(), step)
+    return (plug_mesh if plug else tile_mesh)(pa.raster(), pb.raster(), step)
 
 
 def write_stl(path, V, T):

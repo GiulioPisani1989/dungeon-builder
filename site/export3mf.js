@@ -110,7 +110,7 @@
     const out = [];
     if (spec.grids) out.push({ key: "grid", mesh: "grid", flat: false, n: spec.grids, color: "#FFFFFF", name: "grid_5x5" });
     if (spec.grids2d) out.push({ key: "grid2d", mesh: "grid2d", flat: false, n: spec.grids2d, color: "#FFFFFF", name: "grid2d_5x5" });
-    (spec.tiles || []).forEach(t => out.push({ key: "tile" + t.id + t.color, mesh: "tile_" + t.id, flat: false, n: t.n, color: t.color || TILE_HEX[t.id], name: "tile_" + t.id }));
+    (spec.tiles || []).forEach(t => out.push({ key: "tile" + t.id + t.color, mesh: (spec.grids2d ? "tile2d_" : "tile_") + t.id, flat: false, n: t.n, color: t.color || TILE_HEX[t.id], name: "tile_" + t.id }));
     (spec.stairs || []).forEach(t => out.push({ key: "stair" + t.levels + t.color, mesh: "stair_" + t.levels, flat: false, n: t.n, color: t.color, name: "spiral_stair_" + t.levels + "wall" }));
     (spec.objects || []).forEach(o => {
       const nm = "obj_" + o.obj + (o.h ? "_" + o.h : "");
@@ -237,7 +237,7 @@
     async function mesh(d) {
       if (!cache.has(d.mesh)) {
         let pos;
-        if (d.compose) pos = composeSoup(d.compose, parseStl(await loadMesh("tile_" + d.compose.tile)), parseStl(await loadMesh(d.compose.obj)));
+        if (d.compose) pos = composeSoup(d.compose, parseStl(await loadMesh((spec.grids2d ? "tile2d_" : "tile_") + d.compose.tile)), parseStl(await loadMesh(d.compose.obj)));
         else pos = parseStl(await loadMesh(d.mesh));
         cache.set(d.mesh, printMesh(pos, d.flat));
       }

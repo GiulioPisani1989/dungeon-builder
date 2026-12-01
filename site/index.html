@@ -256,7 +256,7 @@ async function rebuild(){
       if(t.obj){const od=objDef(t.obj),dd=DIRS[(t.rot/90)|0],k2=od[3]===2?.5:0,cx=OX+i*P+P/2+dd[0]*P*k2,cy=OY+j*P+P/2+dd[1]*P*k2;
         add(geo(objMesh(t.obj,t.h)),g=>{const m=new THREE.Mesh(g,material(t.color));m.position.set(cx,cy,zg+TILE_Z0+EMBED);m.rotation.z=t.rot*Math.PI/180;grp.add(m);});
         if(k2){const lg=P-TILE+1,bx=new THREE.Mesh(new THREE.BoxGeometry(dd[0]?lg:22,dd[1]?lg:22,1.1),material(t.color));bx.position.set(cx,cy,zg+TILE_Z0+1.55);grp.add(bx);}}
-      add(geo('tile_'+t.id+'_view',g=>g.translate(-TILE/2,-TILE/2,-TH/2)),g=>{
+      add(geo((S.mode2d?'tile2d_':'tile_')+t.id+'_view',g=>g.translate(-TILE/2,-TILE/2,-TH/2)),g=>{
         const m=new THREE.Mesh(g,material(t.color));
         m.position.set(OX+i*P+P/2,OY+j*P+P/2,zg+TILE_Z0+TH/2);if(t.face)m.rotation.y=Math.PI;grp.add(m);});
     }
