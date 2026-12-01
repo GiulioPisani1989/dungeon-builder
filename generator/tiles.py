@@ -41,8 +41,8 @@ VB = 100.0                  # svg viewBox
 # tiny shape layer: every pattern is a list of shapes in 0..100 coordinates, h = height 0..1
 # ---------------------------------------------------------------------------------------------------------------
 class Pattern:
-    def __init__(self, base=0.5):
-        self.base, self.shapes = base, []
+    def __init__(self, base=0.5, level=0.5):
+        self.base, self.level, self.shapes = base, level, []
 
     def rect(self, x, y, w, h, hgt, r=0):
         self.shapes.append(("rect", (x, y, w, h, r), hgt))
@@ -99,7 +99,10 @@ class Pattern:
                 for x, y in P(pts)[:: max(1, len(pts) - 1)]:      # round caps
                     d.ellipse([x - w * k / 2, y - w * k / 2, x + w * k / 2, y + w * k / 2], fill=c)
         img = img.resize((RES, RES), Image.LANCZOS)
-        return np.asarray(img, dtype=np.float64) / 255.0
+        h = np.asarray(img, dtype=np.float64) / 255.0
+        # every raised stone gets exactly the same height (flush with the face, so it all touches the bed when printed
+        # face down); everything below `level` is the joint/valley. The narrow ramp keeps the edges anti-aliased.
+        return np.clip((h - self.level) / 0.06 + 0.5, 0.0, 1.0)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -107,7 +110,7 @@ class Pattern:
 # ---------------------------------------------------------------------------------------------------------------
 def svg_flagstone(rng):
     """Big irregular stones in loose rows, deep joints."""
-    p = Pattern(0.0)
+    p = Pattern(0.0, level=0.35)
     y, rows = 0.0, [27, 22, 29, 22]
     for ri, rh in enumerate(rows):
         x = -rng.uniform(0, 12)
@@ -123,7 +126,7 @@ def svg_flagstone(rng):
 
 
 def svg_gravel(rng):
-    p = Pattern(0.15)
+    p = Pattern(0.15, level=0.5)
     for _ in range(420):
         r = rng.uniform(2.0, 5.2)
         p.ellipse(rng.uniform(-2, 102), rng.uniform(-2, 102), r, r * rng.uniform(.65, 1), rng.uniform(0.35, 1.0))
@@ -131,7 +134,7 @@ def svg_gravel(rng):
 
 
 def svg_dirt(rng):
-    p = Pattern(0.45)
+    p = Pattern(0.45, level=0.5)
     for _ in range(260):                              # soft clods
         r = rng.uniform(1.5, 4.5)
         p.ellipse(rng.uniform(0, 100), rng.uniform(0, 100), r, r * rng.uniform(.6, 1), rng.uniform(0.25, 0.8))
@@ -146,7 +149,7 @@ def svg_dirt(rng):
 
 
 def svg_planks(rng):
-    p = Pattern(0.0)
+    p = Pattern(0.0, level=0.5)
     n = 5
     ph = VB / n
     for i in range(n):
@@ -168,7 +171,7 @@ def svg_planks(rng):
 
 
 def svg_grass(rng):
-    p = Pattern(0.35)
+    p = Pattern(0.35, level=0.45)
     for _ in range(700):
         x, y = rng.uniform(-3, 103), rng.uniform(-3, 103)
         a = math.radians(rng.uniform(-80, -100)) + rng.uniform(-.5, .5)
@@ -180,7 +183,7 @@ def svg_grass(rng):
 
 def svg_tiles(rng):
     """Square floor tiles ('mattonelle') with grout, a few cracked/worn."""
-    p = Pattern(0.0)
+    p = Pattern(0.0, level=0.5)
     n = 4
     s = VB / n
     for i in range(n):
@@ -193,7 +196,7 @@ def svg_tiles(rng):
 
 
 def svg_sand(rng):
-    p = Pattern(0.5)
+    p = Pattern(0.5, level=0.55)
     for i in range(14):
         y = i * 7.6 + rng.uniform(-1, 1)
         amp, ph = rng.uniform(2, 3.6), rng.uniform(0, 6.28)
@@ -206,7 +209,7 @@ def svg_sand(rng):
 
 def svg_cracked(rng):
     """Dry cracked earth: shrunk plates between deep cracks."""
-    p = Pattern(0.0)
+    p = Pattern(0.0, level=0.4)
     n = 5
     s = VB / n
     pts = [[(i * s + (rng.uniform(-.28, .28) * s if 0 < i < n else 0), j * s + (rng.uniform(-.28, .28) * s if 0 < j < n else 0))
@@ -222,7 +225,7 @@ def svg_cracked(rng):
 
 
 def svg_water(rng):
-    p = Pattern(0.55)
+    p = Pattern(0.55, level=0.6)
     for _ in range(9):
         cx, cy = rng.uniform(5, 95), rng.uniform(5, 95)
         for k, r in enumerate((4, 8.5, 13)):
@@ -235,7 +238,7 @@ def svg_water(rng):
 
 
 def svg_ice(rng):
-    p = Pattern(0.3)
+    p = Pattern(0.3, level=0.45)
     cells = [(rng.uniform(0, 100), rng.uniform(0, 100)) for _ in range(34)]
     for (cx, cy) in cells:                                # irregular shards: triangles fanned around seed points
         m = rng.randint(5, 7)
