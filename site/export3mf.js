@@ -110,7 +110,7 @@
     const out = [];
     if (spec.grids) out.push({ key: "grid", mesh: "grid", flat: false, n: spec.grids, color: "#FFFFFF", name: "grid_5x5" });
     if (spec.grids2d) out.push({ key: "grid2d", mesh: "grid2d", flat: false, n: spec.grids2d, color: "#FFFFFF", name: "grid2d_5x5" });
-    (spec.tiles || []).forEach(t => out.push({ key: "tile" + t.id + t.color, mesh: (spec.grids2d ? "tile2d_" : "tile_") + t.id, flat: false, n: t.n, color: t.color || TILE_HEX[t.id], name: "tile_" + t.id }));
+    (spec.tiles || []).forEach(t => out.push({ key: "tile" + t.id + t.color, mesh: (spec.grids2d ? "tile2d_" : "tile_") + t.id, flat: false, n: t.n, color: t.color || TILE_HEX[t.id], name: "tile_" + t.id, flipPrint: t.id === 0 }));
     (spec.stairs || []).forEach(t => out.push({ key: "stair" + t.levels + t.color, mesh: "stair_" + t.levels, flat: false, n: t.n, color: t.color, name: "spiral_stair_" + t.levels + "wall" }));
     (spec.objects || []).forEach(o => {
       const nm = "obj_" + o.obj + (o.h ? "_" + o.h : "");
@@ -239,6 +239,10 @@
         let pos;
         if (d.compose) pos = composeSoup(d.compose, parseStl(await loadMesh((spec.grids2d ? "tile2d_" : "tile_") + d.compose.tile)), parseStl(await loadMesh(d.compose.obj)));
         else pos = parseStl(await loadMesh(d.mesh));
+        if (d.flipPrint) {                    // grey flagstone | gravel: print with the FLAGSTONE face on the bed (sticks better); turn 180 deg about y
+          pos = Float32Array.from(pos);
+          for (let i = 0; i < pos.length; i += 3) { pos[i] = T - pos[i]; pos[i + 2] = TH - pos[i + 2]; }
+        }
         cache.set(d.mesh, printMesh(pos, d.flat));
       }
       return cache.get(d.mesh);
