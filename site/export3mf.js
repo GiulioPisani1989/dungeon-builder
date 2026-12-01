@@ -106,11 +106,13 @@
 
   /* ---------- the list of printable pieces for a spec ---------- */
   const TILE_HEX = ["#8E9089", "#9D432C", "#4F8A2B", "#D9C48A", "#3F7FBF"];
+  /* 2D plate (rib 5.0, pitch 30.4, 0.85 mm): plain tiles without the plug, 2-tile props use that pitch */
+  const is2d = spec => spec.grids2d > 0 || (spec.pitch && spec.pitch < 31);
   function demand(spec) {
     const out = [];
     if (spec.grids) out.push({ key: "grid", mesh: "grid", flat: false, n: spec.grids, color: "#FFFFFF", name: "grid_5x5" });
     if (spec.grids2d) out.push({ key: "grid2d", mesh: "grid2d", flat: false, n: spec.grids2d, color: "#FFFFFF", name: "grid2d_5x5" });
-    (spec.tiles || []).forEach(t => out.push({ key: "tile" + t.id + t.color, mesh: (spec.grids2d ? "tile2d_" : "tile_") + t.id, flat: false, n: t.n, color: t.color || TILE_HEX[t.id], name: "tile_" + t.id, flipPrint: t.id === 0 }));
+    (spec.tiles || []).forEach(t => out.push({ key: "tile" + t.id + t.color, mesh: (is2d(spec) ? "tile2d_" : "tile_") + t.id, flat: false, n: t.n, color: t.color || TILE_HEX[t.id], name: "tile_" + t.id, flipPrint: t.id === 0 }));
     (spec.stairs || []).forEach(t => out.push({ key: "stair" + t.levels + t.color, mesh: "stair_" + t.levels, flat: false, n: t.n, color: t.color, name: "spiral_stair_" + t.levels + "wall" }));
     (spec.objects || []).forEach(o => {
       const nm = "obj_" + o.obj + (o.h ? "_" + o.h : "");
@@ -237,7 +239,7 @@
     async function mesh(d) {
       if (!cache.has(d.mesh)) {
         let pos;
-        if (d.compose) pos = composeSoup(d.compose, parseStl(await loadMesh((spec.grids2d ? "tile2d_" : "tile_") + d.compose.tile)), parseStl(await loadMesh(d.compose.obj)));
+        if (d.compose) pos = composeSoup(d.compose, parseStl(await loadMesh((is2d(spec) ? "tile2d_" : "tile_") + d.compose.tile)), parseStl(await loadMesh(d.compose.obj)));
         else pos = parseStl(await loadMesh(d.mesh));
         if (d.flipPrint) {                    // grey flagstone | gravel: print with the FLAGSTONE face on the bed (sticks better); turn 180 deg about y
           pos = Float32Array.from(pos);
