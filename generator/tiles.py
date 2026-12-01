@@ -17,7 +17,7 @@ import random
 import struct
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 import grid
 
@@ -101,8 +101,11 @@ class Pattern:
         img = img.resize((RES, RES), Image.LANCZOS)
         h = np.asarray(img, dtype=np.float64) / 255.0
         # every raised stone gets exactly the same height (flush with the face, so it all touches the bed when printed
-        # face down); everything below `level` is the joint/valley. The narrow ramp keeps the edges anti-aliased.
-        return np.clip((h - self.level) / 0.06 + 0.5, 0.0, 1.0)
+        # face down); everything below `level` is the joint/valley. Binary map, then an "opening" removes specks and
+        # hairlines thinner than ~0.3 mm: a bit of relief lower than the bed plane would skip the first layer and tear.
+        m = Image.fromarray(((h >= self.level) * 255).astype(np.uint8))
+        m = m.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+        return np.asarray(m, dtype=np.float64) / 255.0
 
 
 # ---------------------------------------------------------------------------------------------------------------
