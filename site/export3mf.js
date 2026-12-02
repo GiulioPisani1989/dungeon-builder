@@ -234,7 +234,7 @@
   async function exportDungeon(spec, loadMesh, settings, onProgress) {
     const dem = demand(spec), colours = [];
     dem.forEach(d => { if (colours.indexOf(d.color) < 0) colours.push(d.color); });
-    const chunks = []; for (let i = 0; i < colours.length; i += 4) chunks.push(colours.slice(i, i + 4));
+    const chunks = []; const maxC = spec.maxColors || 4; for (let i = 0; i < colours.length; i += maxC) chunks.push(colours.slice(i, i + maxC));
     const cache = new Map(), files = [];
     async function mesh(d) {
       if (!cache.has(d.mesh)) {
@@ -259,7 +259,7 @@
       const plates = [];
       for (let s = 1; s <= mine.length; s++) packGroup(items.filter(i => i.slot === s)).forEach(p => plates.push(p));
       /* a 3MF is plain XML: keep every file below ~120 MB of XML (big dungeons are split over several files, whole plates each) */
-      const size = m => m.v.length / 3 * 52 + m.t.length * 16, LIMIT = 120e6, groups = [];
+      const size = m => m.v.length / 3 * 52 + m.t.length * 16, LIMIT = spec.xmlLimit || 120e6, groups = [];
       let cur = [], sz = 0;
       plates.forEach(pl => {
         const ps = pl.reduce((a, e) => a + size(e[0].mesh), 0);
